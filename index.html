@@ -313,9 +313,7 @@
   </div>
 
   <!-- =====================================================================
-       NEW MODAL: EDIT SAVED AUDIT RECORD / BATCH (تعديل سجل الجرد)
-       Allows fixing mistakes in date, prices, system qty, or actual qty
-       with instant recalculation of differences, surplus, shortage & net.
+       MODAL: EDIT SAVED AUDIT RECORD / BATCH (تعديل سجل الجرد)
        ===================================================================== -->
   <div id="editAuditModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-5 no-print">
     <div class="app-card rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border-2 border-amber-500/40">
@@ -340,11 +338,11 @@
         </button>
       </div>
 
-      <!-- Modal Toolbar: Batch Selector (when multiple audits exist on a date), Date Input, Quick Fix Tools & Search -->
+      <!-- Modal Toolbar -->
       <div class="p-4 app-subcard border-b border-[var(--border-main)] space-y-3">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
           
-          <!-- Batch Selector (if multiple audits share the same date or user wants to switch) -->
+          <!-- Batch Selector -->
           <div id="editAuditBatchSelectWrapper" class="md:col-span-4 hidden">
             <label for="editAuditBatchSelect" class="block text-xs font-extrabold text-sub mb-1">اختر عملية الجرد للتعديل</label>
             <select id="editAuditBatchSelect" onchange="switchEditingAuditBatch(this.value)"
@@ -425,7 +423,7 @@
       <!-- Modal Footer Actions -->
       <div class="p-4 sm:p-5 border-t border-[var(--border-main)] flex flex-col sm:flex-row items-center justify-between gap-3">
         <p class="text-xs text-dim font-semibold">
-          سيتم تحديث سجل الجرد في قاعدة البيانات المحلية وتحديث التقارير فوراً بعد الحفظ.
+          سيتم مزامنة التعديلات مع Firebase والتخزين المحلي فوراً وتحديث التقارير لحظياً.
         </p>
         <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
           <button type="button" onclick="closeEditAuditModal()" class="app-pill px-4 py-2.5 rounded-xl font-bold text-sm hover:opacity-85 transition">
@@ -455,7 +453,7 @@
       </div>
 
       <div class="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-xs sm:text-sm text-sub leading-relaxed">
-        أنت على وشك حذف <strong id="resetSummaryText" class="text-rose-500">كافة البيانات</strong> وإعادة ضبط برنامج <strong>جليتش بلايستيشن & كافيه</strong> بالكامل.
+        أنت على وشك حذف <strong id="resetSummaryText" class="text-rose-500">كافة البيانات</strong> وإعادة ضبط برنامج <strong>جليتش بلايستيشن & كافيه</strong> بالكامل (محلياً وعلى Firebase).
       </div>
 
       <div>
@@ -484,7 +482,7 @@
   <header class="app-header relative z-20 backdrop-blur-xl sticky top-0 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-4">
       
-      <!-- Top Row: Brand Identity + Quick Stats + Theme Toggle -->
+      <!-- Top Row: Brand Identity + Online Indicator + Quick Stats + Theme Toggle -->
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <!-- Brand Logo & Title -->
         <div class="flex items-center gap-3.5">
@@ -505,13 +503,21 @@
             </div>
             <p class="text-xs sm:text-sm text-dim font-semibold mt-0.5 flex items-center gap-1.5">
               <i data-lucide="coffee" class="w-3.5 h-3.5 text-pink-500"></i>
-              <span>نظام إدارة المخزون والجرد الأسبوعي الذكي</span>
+              <span>نظام إدارة المخزون والجرد الأسبوعي الذكي • مزامنة فورية</span>
             </p>
           </div>
         </div>
 
-        <!-- Counters & Theme Toggle -->
+        <!-- Online Indicator + Counters & Theme Toggle -->
         <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Firebase Online / Offline Indicator Badge -->
+          <div id="firebaseConnectionBadge" title="حالة الاتصال بقاعدة بيانات Firebase Realtime Database"
+            class="app-pill px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs font-extrabold border border-amber-500/40 bg-amber-500/10 text-amber-500 transition">
+            <span id="firebaseStatusDot" class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+            <span id="firebaseStatusEmoji">🟡</span>
+            <span id="firebaseStatusText">جاري الاتصال بالفايربيز...</span>
+          </div>
+
           <div class="app-pill px-3.5 py-2 rounded-xl flex items-center gap-2">
             <i data-lucide="package" class="w-4 h-4 text-cyan-500"></i>
             <span class="text-xs text-dim font-semibold">الأصناف:</span>
@@ -581,7 +587,7 @@
             </div>
             <div>
               <h2 class="text-lg font-extrabold text-main">إضافة صنف جديد للمخزون</h2>
-              <p class="text-xs text-dim">أدخل اسم الصنف وسعر البيع الأساسي ليظهر في قائمة الجرد</p>
+              <p class="text-xs text-dim">أدخل اسم الصنف وسعر البيع الأساسي ليظهر في قائمة الجرد وينعكس لحظياً لجميع الأجهزة</p>
             </div>
           </div>
 
@@ -819,7 +825,7 @@
         <!-- Save Audit Footer Action -->
         <div class="p-4 sm:p-5 border-t border-[var(--border-main)] flex flex-col sm:flex-row items-center justify-between gap-4">
           <p class="text-xs text-dim font-semibold">
-            عند الضغط على "حفظ وترحيل الجرد" سيتم تسجيل جميع البيانات في التبويب الثالث (سجل الجرد والتقارير) ويمكنك تعديلها لاحقاً في أي وقت.
+            عند الضغط على "حفظ وترحيل الجرد" سيتم رفعه للفايربيز وتحديث سجل الجرد والتقارير لحظياً عند جميع المستخدمين.
           </p>
           <button type="button" onclick="saveCurrentAudit()"
             class="w-full sm:w-auto py-3 px-7 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transition active:scale-[0.98]">
@@ -993,7 +999,7 @@
           </div>
           <div>
             <h2 class="text-lg sm:text-xl font-extrabold text-main">مركز النسخ الاحتياطي وإدارة البيانات</h2>
-            <p class="text-xs sm:text-sm text-dim mt-0.5">احفظ نسخة احتياطية على جهازك بانتظام لضمان أمان بيانات المخزون وسجلات الجرد</p>
+            <p class="text-xs sm:text-sm text-dim mt-0.5">مزامنة فورية مع Firebase Realtime Database + دعم العمل بدون إنترنت عبر localStorage</p>
           </div>
         </div>
 
@@ -1049,7 +1055,7 @@
             </div>
             <h3 class="text-xl font-extrabold text-main">استعادة نسخة احتياطية سابقة</h3>
             <p class="text-sm text-sub leading-relaxed">
-              اختر ملف النسخة الاحتياطية (<code class="text-purple-500 font-bold">.json</code>) المحفوظ مسبقاً على جهازك لفحص محتوياته واسترجاع كافة الأصناف وسجلات الجرد فوراً.
+              اختر ملف النسخة الاحتياطية (<code class="text-purple-500 font-bold">.json</code>) المحفوظ مسبقاً على جهازك لفحص محتوياته واسترجاع كافة الأصناف وسجلات الجرد فوراً ومزامنتها مع Firebase.
             </p>
 
             <label for="backupFileInput"
@@ -1102,7 +1108,7 @@
             </div>
             <h3 class="text-xl font-black text-main">مسح البرنامج كاملاً وحذف جميع البيانات</h3>
             <p class="text-sm text-sub leading-relaxed">
-              سيؤدي هذا الإجراء إلى <strong class="text-rose-500">الحذف النهائي والدائم</strong> لكافة الأصناف المسجلة، وجدول الجرد النشط، وجميع سجلات الجرد السابقة من ذاكرة المتصفح، وإعادة البرنامج لحالته الأولى الفارغة تماماً.
+              سيؤدي هذا الإجراء إلى <strong class="text-rose-500">الحذف النهائي والدائم</strong> لكافة الأصناف المسجلة، وجدول الجرد النشط، وجميع سجلات الجرد السابقة من ذاكرة المتصفح ومن قاعدة بيانات Firebase، وإعادة البرنامج لحالته الأولى الفارغة تماماً.
             </p>
           </div>
 
@@ -1123,14 +1129,45 @@
   <footer class="relative z-10 border-t border-[var(--border-main)] py-4 px-4 text-center text-xs text-dim no-print">
     <span>نظام إدارة المخزون والجرد الأسبوعي — </span>
     <span class="text-cyan-500 font-extrabold">جليتش بلايستيشن & كافيه</span>
-    <span> • يتم حفظ جميع البيانات تلقائياً على جهازك</span>
+    <span> • مزامنة لحظية عبر Firebase مع دعم العمل بدون إنترنت</span>
   </footer>
 
   <!-- =====================================================================
-       CLEAN VANILLA JAVASCRIPT APPLICATION LOGIC
+       APPLICATION LOGIC + FIREBASE REALTIME SYNC + OFFLINE FALLBACK
        ===================================================================== -->
-  <script>
-    // LocalStorage Keys
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      onValue
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    // Firebase Project Configuration (stock-glitch)
+    const firebaseConfig = {
+      apiKey: "AIzaSyDNq8E--y_h8T6-T7A7rv6z-W0pURQ5EFQ",
+      authDomain: "stock-glitch.firebaseapp.com",
+      databaseURL: "https://stock-glitch-default-rtdb.firebaseio.com",
+      projectId: "stock-glitch",
+      storageBucket: "stock-glitch.firebasestorage.app",
+      messagingSenderId: "125212908778",
+      appId: "1:125212908778:web:645f8b29bb679073a8cb93"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const DB_PATHS = {
+      ITEMS: "items",
+      AUDITS: "auditHistory"
+    };
+
+    const itemsRef = ref(db, DB_PATHS.ITEMS);
+    const auditsRef = ref(db, DB_PATHS.AUDITS);
+    const connectedRef = ref(db, ".info/connected");
+
+    // LocalStorage Keys (Offline Fallback Cache)
     const STORAGE_KEYS = {
       ITEMS: 'glitch_ps_cafe_items_v2',
       AUDITS: 'glitch_ps_cafe_audits_v2',
@@ -1150,24 +1187,40 @@
     let editingDraftEntries = [];
     let candidateBatchesForEdit = [];
 
-    // Initialize Application Safely on DOMContentLoaded
-    document.addEventListener('DOMContentLoaded', () => {
-      initTheme();
-      loadFromStorage();
-      setDefaultAuditDate();
-      initAuditEntriesFromItems();
-      renderAll();
-      refreshIcons();
-
-      // Clean up print mode classes after printing finishes
-      window.addEventListener('afterprint', () => {
-        document.body.classList.remove('print-mode-blank', 'print-mode-history');
-      });
-    });
+    // Firebase Sync Flags to avoid echo loops
+    let isFirebaseOnline = false;
+    let hasShownReconnectToast = false;
+    let suppressNextItemsRemote = false;
+    let suppressNextAuditsRemote = false;
 
     function refreshIcons() {
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
         window.lucide.createIcons();
+      }
+    }
+
+    // =====================================================================
+    // ONLINE / OFFLINE INDICATOR UI
+    // =====================================================================
+    function updateConnectionUI(online) {
+      isFirebaseOnline = Boolean(online);
+      const badge = document.getElementById('firebaseConnectionBadge');
+      const dot = document.getElementById('firebaseStatusDot');
+      const emoji = document.getElementById('firebaseStatusEmoji');
+      const text = document.getElementById('firebaseStatusText');
+
+      if (!badge || !dot || !emoji || !text) return;
+
+      if (isFirebaseOnline) {
+        badge.className = 'app-pill px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs font-extrabold border border-emerald-500/40 bg-emerald-500/10 text-emerald-500 transition';
+        dot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-emerald-500';
+        emoji.textContent = '🟢';
+        text.textContent = 'متصل أونلاين بالفايربيز';
+      } else {
+        badge.className = 'app-pill px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs font-extrabold border border-rose-500/40 bg-rose-500/10 text-rose-500 transition';
+        dot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse';
+        emoji.textContent = '🔴';
+        text.textContent = 'غير متصل (وضع أوفلاين)';
       }
     }
 
@@ -1202,18 +1255,18 @@
       refreshIcons();
     }
 
-    function toggleTheme() {
+    window.toggleTheme = function () {
       const isLight = document.documentElement.classList.contains('light-theme');
       const nextTheme = isLight ? 'dark' : 'light';
       localStorage.setItem(STORAGE_KEYS.THEME, nextTheme);
       applyTheme(nextTheme);
       showToast(nextTheme === 'light' ? 'تم تفعيل الوضع النهاري' : 'تم تفعيل الوضع الليلي', 'info');
-    }
+    };
 
     // =====================================================================
-    // 2. LOCALSTORAGE LOAD & SAVE
+    // 2. LOCALSTORAGE FALLBACK + FIREBASE REALTIME SYNC
     // =====================================================================
-    function loadFromStorage() {
+    function loadFromLocalStorageFallback() {
       try {
         const rawItems = localStorage.getItem(STORAGE_KEYS.ITEMS);
         const rawAudits = localStorage.getItem(STORAGE_KEYS.AUDITS);
@@ -1222,22 +1275,126 @@
         if (!Array.isArray(items)) items = [];
         if (!Array.isArray(auditHistory)) auditHistory = [];
       } catch (err) {
-        console.error('Error loading storage:', err);
+        console.error('Error loading localStorage fallback:', err);
         items = [];
         auditHistory = [];
       }
     }
 
-    function saveItemsToStorage() {
-      localStorage.setItem(STORAGE_KEYS.ITEMS, JSON.stringify(items));
-      updateHeaderStats();
-      updateBackupStats();
+    function writeLocalCache(key, data) {
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+      } catch (err) {
+        console.error('Error writing localStorage cache:', err);
+      }
     }
 
-    function saveAuditsToStorage() {
-      localStorage.setItem(STORAGE_KEYS.AUDITS, JSON.stringify(auditHistory));
+    function syncItemsToFirebaseAndCache() {
+      writeLocalCache(STORAGE_KEYS.ITEMS, items);
       updateHeaderStats();
       updateBackupStats();
+
+      suppressNextItemsRemote = true;
+      set(itemsRef, items).catch((err) => {
+        suppressNextItemsRemote = false;
+        console.warn('Firebase items sync queued/failed (offline fallback active):', err);
+      });
+    }
+
+    function syncAuditsToFirebaseAndCache() {
+      writeLocalCache(STORAGE_KEYS.AUDITS, auditHistory);
+      updateHeaderStats();
+      updateBackupStats();
+
+      suppressNextAuditsRemote = true;
+      set(auditsRef, auditHistory).catch((err) => {
+        suppressNextAuditsRemote = false;
+        console.warn('Firebase audits sync queued/failed (offline fallback active):', err);
+      });
+    }
+
+    function initFirebaseRealtimeListeners() {
+      updateConnectionUI(navigator.onLine);
+
+      onValue(connectedRef, (snap) => {
+        const connected = snap.val() === true;
+        updateConnectionUI(connected);
+
+        if (connected) {
+          if (hasShownReconnectToast) {
+            showToast('عاد الاتصال بالفايربيز وتمت مزامنة البيانات لحظياً 🟢', 'success');
+            // Push latest local cache upon reconnection to ensure any offline changes sync
+            set(itemsRef, items).catch(() => {});
+            set(auditsRef, auditHistory).catch(() => {});
+          }
+          hasShownReconnectToast = true;
+        }
+      });
+
+      window.addEventListener('online', () => {
+        updateConnectionUI(true);
+        showToast('تم استعادة الاتصال بالإنترنت — جاري مزامنة الفايربيز...', 'info');
+        set(itemsRef, items).catch(() => {});
+        set(auditsRef, auditHistory).catch(() => {});
+      });
+
+      window.addEventListener('offline', () => {
+        updateConnectionUI(false);
+        showToast('انقطع الاتصال — يتم الحفظ مؤقتاً على الجهاز والمزامنة تلقائياً عند العودة 🔴', 'error');
+      });
+
+      // Real-time listener for items
+      onValue(itemsRef, (snapshot) => {
+        if (suppressNextItemsRemote) {
+          suppressNextItemsRemote = false;
+          return;
+        }
+
+        const val = snapshot.val();
+        if (val !== null && val !== undefined) {
+          const parsedItems = Array.isArray(val) ? val.filter(Boolean) : Object.values(val).filter(Boolean);
+          items = parsedItems;
+          writeLocalCache(STORAGE_KEYS.ITEMS, items);
+          syncAuditOrderWithItems();
+          renderItemsTable();
+          renderAuditTable();
+          updateHeaderStats();
+          updateBackupStats();
+        } else if (items.length > 0 && isFirebaseOnline) {
+          // Initialize remote items if empty on Firebase
+          set(itemsRef, items).catch(() => {});
+        }
+      }, (err) => {
+        console.error('Firebase items listener error:', err);
+      });
+
+      // Real-time listener for auditHistory
+      onValue(auditsRef, (snapshot) => {
+        if (suppressNextAuditsRemote) {
+          suppressNextAuditsRemote = false;
+          return;
+        }
+
+        const val = snapshot.val();
+        if (val !== null && val !== undefined) {
+          const parsedAudits = Array.isArray(val) ? val.filter(Boolean) : Object.values(val).filter(Boolean);
+          auditHistory = parsedAudits.map(batch => ({
+            ...batch,
+            entries: Array.isArray(batch.entries)
+              ? batch.entries.filter(Boolean)
+              : (batch.entries ? Object.values(batch.entries).filter(Boolean) : [])
+          }));
+          writeLocalCache(STORAGE_KEYS.AUDITS, auditHistory);
+          populateHistoryDateDropdown();
+          renderHistoryTable();
+          updateHeaderStats();
+          updateBackupStats();
+        } else if (auditHistory.length > 0 && isFirebaseOnline) {
+          set(auditsRef, auditHistory).catch(() => {});
+        }
+      }, (err) => {
+        console.error('Firebase auditHistory listener error:', err);
+      });
     }
 
     // =====================================================================
@@ -1263,7 +1420,7 @@
 
     function escapeHTML(str) {
       const div = document.createElement('div');
-      div.textContent = str;
+      div.textContent = str == null ? '' : String(str);
       return div.innerHTML;
     }
 
@@ -1354,7 +1511,7 @@
     // =====================================================================
     // 4. TAB NAVIGATION
     // =====================================================================
-    function switchTab(tabId) {
+    window.switchTab = function (tabId) {
       document.querySelectorAll('.tab-panel').forEach(panel => {
         panel.classList.add('hidden');
       });
@@ -1388,7 +1545,7 @@
       } else if (tabId === 'backup') {
         updateBackupStats();
       }
-    }
+    };
 
     function renderAll() {
       updateHeaderStats();
@@ -1426,7 +1583,7 @@
       };
 
       items.push(newItem);
-      saveItemsToStorage();
+      syncItemsToFirebaseAndCache();
 
       currentAuditEntries.push({
         itemId: newItem.id,
@@ -1442,10 +1599,10 @@
 
       renderItemsTable();
       renderAuditTable();
-      showToast(`تم إضافة "${name}" بنجاح`, 'success');
+      showToast(`تم إضافة "${name}" ومزامنته مع الفايربيز`, 'success');
     });
 
-    function loadSampleItems() {
+    window.loadSampleItems = function () {
       const samples = [
         { name: 'كانز بيبسي / سفن', price: 20 },
         { name: 'مياه معدنية صغيرة', price: 10 },
@@ -1482,13 +1639,13 @@
         return;
       }
 
-      saveItemsToStorage();
+      syncItemsToFirebaseAndCache();
       renderItemsTable();
       renderAuditTable();
-      showToast(`تم إضافة ${addedCount} أصناف مقترحة بنجاح`, 'success');
-    }
+      showToast(`تم إضافة ${addedCount} أصناف مقترحة ومزامنتها`, 'success');
+    };
 
-    function renderItemsTable() {
+    window.renderItemsTable = function () {
       const tbody = document.getElementById('itemsTableBody');
       const emptyState = document.getElementById('itemsEmptyState');
       const searchInput = document.getElementById('itemsSearchInput');
@@ -1569,7 +1726,7 @@
       });
 
       refreshIcons();
-    }
+    };
 
     // Drag & Drop Reordering
     function handleDragStart(e) {
@@ -1596,11 +1753,11 @@
       if (draggedIndex !== null && draggedIndex !== targetIndex) {
         const [movedItem] = items.splice(draggedIndex, 1);
         items.splice(targetIndex, 0, movedItem);
-        saveItemsToStorage();
+        syncItemsToFirebaseAndCache();
         syncAuditOrderWithItems();
         renderItemsTable();
         renderAuditTable();
-        showToast('تم تحديث ترتيب الأصناف والترقيم التلقائي', 'info');
+        showToast('تم تحديث ترتيب الأصناف ومزامنته لحظياً', 'info');
       }
     }
 
@@ -1610,7 +1767,7 @@
       draggedIndex = null;
     }
 
-    function moveItem(index, direction) {
+    window.moveItem = function (index, direction) {
       const newIndex = index + direction;
       if (newIndex < 0 || newIndex >= items.length) return;
 
@@ -1618,11 +1775,11 @@
       items[index] = items[newIndex];
       items[newIndex] = temp;
 
-      saveItemsToStorage();
+      syncItemsToFirebaseAndCache();
       syncAuditOrderWithItems();
       renderItemsTable();
       renderAuditTable();
-    }
+    };
 
     function syncAuditOrderWithItems() {
       const map = new Map(currentAuditEntries.map(entry => [entry.itemId, entry]));
@@ -1642,7 +1799,7 @@
     }
 
     // Edit Item Modal
-    function openEditModal(id) {
+    window.openEditModal = function (id) {
       const item = items.find(i => i.id === id);
       if (!item) return;
 
@@ -1653,13 +1810,13 @@
       const modal = document.getElementById('editModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-    }
+    };
 
-    function closeEditModal() {
+    window.closeEditModal = function () {
       const modal = document.getElementById('editModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
-    }
+    };
 
     document.getElementById('editItemForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -1676,34 +1833,34 @@
       if (idx !== -1) {
         items[idx].name = newName;
         items[idx].price = newPrice;
-        saveItemsToStorage();
+        syncItemsToFirebaseAndCache();
         syncAuditOrderWithItems();
         renderItemsTable();
         renderAuditTable();
         closeEditModal();
-        showToast('تم تعديل الصنف بنجاح', 'success');
+        showToast('تم تعديل الصنف ومزامنته لحظياً', 'success');
       }
     });
 
-    function deleteItem(id) {
+    window.deleteItem = function (id) {
       const item = items.find(i => i.id === id);
       if (!item) return;
 
       showConfirmDialog(
         'حذف الصنف',
-        `هل أنت متأكد من حذف الصنف "${item.name}"؟ سيتم إعادة ترقيم باقي الأصناف تلقائياً.`,
+        `هل أنت متأكد من حذف الصنف "${item.name}"؟ سيتم إعادة ترقيم باقي الأصناف ومزامنتها تلقائياً.`,
         () => {
           items = items.filter(i => i.id !== id);
           currentAuditEntries = currentAuditEntries.filter(e => e.itemId !== id);
-          saveItemsToStorage();
+          syncItemsToFirebaseAndCache();
           renderItemsTable();
           renderAuditTable();
-          showToast('تم حذف الصنف وإعادة الترقيم', 'info');
+          showToast('تم حذف الصنف وتحديث الفايربيز', 'info');
         }
       );
-    }
+    };
 
-    function exportBlankAuditSheetPDF() {
+    window.exportBlankAuditSheetPDF = function () {
       if (!Array.isArray(items) || items.length === 0) {
         showToast('لا توجد أصناف مسجلة لطباعة ورقة الجرد الفارغة', 'error');
         return;
@@ -1745,7 +1902,7 @@
       setTimeout(() => {
         window.print();
       }, 200);
-    }
+    };
 
     // =====================================================================
     // 6. TAB 2: NEW INVENTORY AUDIT
@@ -1760,7 +1917,7 @@
       }));
     }
 
-    function startNewAudit() {
+    window.startNewAudit = function () {
       const dateVal = document.getElementById('auditDateInput').value;
       if (!dateVal) {
         showToast('يرجى اختيار تاريخ الجرد أولاً', 'error');
@@ -1777,9 +1934,9 @@
       setAuditFilter('all');
       renderAuditTable();
       showToast(`تم تجهيز جدول الجرد لتاريخ ${dateVal}`, 'success');
-    }
+    };
 
-    function resetCurrentAuditQuantities() {
+    window.resetCurrentAuditQuantities = function () {
       if (currentAuditEntries.length === 0) {
         showToast('لا توجد أرقام حالية لتصفيرها', 'info');
         return;
@@ -1797,9 +1954,9 @@
           showToast('تم تصفير أرقام الجرد الحالي بنجاح', 'info');
         }
       );
-    }
+    };
 
-    function setAuditFilter(filterType) {
+    window.setAuditFilter = function (filterType) {
       currentAuditFilter = filterType;
 
       const styles = {
@@ -1823,9 +1980,9 @@
       });
 
       renderAuditTable();
-    }
+    };
 
-    function updateAuditQuantity(index, field, value) {
+    window.updateAuditQuantity = function (index, field, value) {
       const parsed = value === '' ? 0 : parseFloat(value);
       currentAuditEntries[index][field] = isNaN(parsed) ? 0 : parsed;
 
@@ -1851,7 +2008,7 @@
       }
 
       updateAuditTotalsAndCounts();
-    }
+    };
 
     function updateAuditTotalsAndCounts() {
       let totalSystem = 0;
@@ -1985,7 +2142,7 @@
       updateAuditTotalsAndCounts();
     }
 
-    function saveCurrentAudit() {
+    window.saveCurrentAudit = function () {
       const dateVal = document.getElementById('auditDateInput').value;
       if (!dateVal) {
         showToast('يرجى تحديد تاريخ الجرد قبل الحفظ', 'error');
@@ -2019,16 +2176,16 @@
       };
 
       auditHistory.unshift(auditBatch);
-      saveAuditsToStorage();
+      syncAuditsToFirebaseAndCache();
 
       initAuditEntriesFromItems();
       renderAuditTable();
       populateHistoryDateDropdown();
       renderHistoryTable();
 
-      showToast(`تم حفظ جرد يوم ${dateVal} وترحيله للسجل بنجاح!`, 'success');
+      showToast(`تم حفظ جرد يوم ${dateVal} ورفعه للفايربيز لحظياً!`, 'success');
       switchTab('history');
-    }
+    };
 
     // =====================================================================
     // 7. TAB 3: AUDIT HISTORY, EDIT AUDIT MODAL & PDF EXPORT
@@ -2056,7 +2213,7 @@
       }
     }
 
-    function renderHistoryTable() {
+    window.renderHistoryTable = function () {
       const tbody = document.getElementById('historyTableBody');
       const emptyState = document.getElementById('historyEmptyState');
       const dateFilter = document.getElementById('historyDateFilter').value;
@@ -2084,7 +2241,7 @@
       auditHistory.forEach(batch => {
         if (dateFilter !== 'all' && batch.date !== dateFilter) return;
 
-        batch.entries.forEach((entry, entryIdx) => {
+        (batch.entries || []).forEach((entry, entryIdx) => {
           if (statusFilter === 'surplus' && entry.diffQty <= 0) return;
           if (statusFilter === 'shortage' && entry.diffQty >= 0) return;
           if (statusFilter === 'matched' && entry.diffQty !== 0) return;
@@ -2167,12 +2324,12 @@
       footerMoneyEl.className = `py-4 px-4 text-center font-black text-base ${netColor}`;
 
       refreshIcons();
-    }
+    };
 
     // =====================================================================
     // EDIT AUDIT MODAL LOGIC (تعديل سجل الجرد)
     // =====================================================================
-    function openEditAuditModal(preferredBatchId = null, prefillSearch = '') {
+    window.openEditAuditModal = function (preferredBatchId = null, prefillSearch = '') {
       if (!Array.isArray(auditHistory) || auditHistory.length === 0) {
         showToast('لا توجد سجلات جرد محفوظة لتعديلها', 'error');
         return;
@@ -2192,7 +2349,6 @@
         targetBatch = auditHistory[0];
       }
 
-      // Populate batch switcher dropdown so user can easily switch between batches
       const batchSelectWrapper = document.getElementById('editAuditBatchSelectWrapper');
       const batchSelect = document.getElementById('editAuditBatchSelect');
       candidateBatchesForEdit = selectedDateFilter !== 'all'
@@ -2205,7 +2361,7 @@
         candidateBatchesForEdit.forEach((b, idx) => {
           const opt = document.createElement('option');
           opt.value = b.id;
-          opt.textContent = `${b.date} — عملية #${candidateBatchesForEdit.length - idx} (${b.entries.length} أصناف)`;
+          opt.textContent = `${b.date} — عملية #${candidateBatchesForEdit.length - idx} (${(b.entries || []).length} أصناف)`;
           batchSelect.appendChild(opt);
         });
         batchSelect.value = targetBatch.id;
@@ -2219,17 +2375,17 @@
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       refreshIcons();
-    }
+    };
 
-    function switchEditingAuditBatch(batchId) {
+    window.switchEditingAuditBatch = function (batchId) {
       const batch = auditHistory.find(b => b.id === batchId);
       if (!batch) return;
       loadBatchIntoEditModal(batch, document.getElementById('editAuditSearchInput').value);
-    }
+    };
 
     function loadBatchIntoEditModal(batch, searchVal = '') {
       editingBatchId = batch.id;
-      editingDraftEntries = batch.entries.map(e => ({
+      editingDraftEntries = (batch.entries || []).map(e => ({
         itemId: e.itemId,
         name: e.name,
         price: Number(e.price) || 0,
@@ -2248,15 +2404,15 @@
       updateEditAuditModalSummary();
     }
 
-    function closeEditAuditModal() {
+    window.closeEditAuditModal = function () {
       const modal = document.getElementById('editAuditModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       editingBatchId = null;
       editingDraftEntries = [];
-    }
+    };
 
-    function updateDraftEntryField(index, field, rawVal) {
+    window.updateDraftEntryField = function (index, field, rawVal) {
       if (!editingDraftEntries[index]) return;
       const parsed = rawVal === '' ? 0 : parseFloat(rawVal);
       editingDraftEntries[index][field] = isNaN(parsed) ? 0 : parsed;
@@ -2284,17 +2440,17 @@
       }
 
       updateEditAuditModalSummary();
-    }
+    };
 
-    function matchSingleDraftEntry(index) {
+    window.matchSingleDraftEntry = function (index) {
       if (!editingDraftEntries[index]) return;
       editingDraftEntries[index].actualQty = editingDraftEntries[index].systemQty;
       renderEditAuditModalTable();
       updateEditAuditModalSummary();
       showToast(`تمت مطابقة "${editingDraftEntries[index].name}" مع السيستم`, 'info');
-    }
+    };
 
-    function matchAllActualToSystemInModal() {
+    window.matchAllActualToSystemInModal = function () {
       if (editingDraftEntries.length === 0) return;
       editingDraftEntries.forEach(entry => {
         entry.actualQty = entry.systemQty;
@@ -2302,7 +2458,7 @@
       renderEditAuditModalTable();
       updateEditAuditModalSummary();
       showToast('تمت مطابقة جميع الكميات الفعلية مع السيستم في المسودة', 'info');
-    }
+    };
 
     function updateEditAuditModalSummary() {
       let totalSys = 0;
@@ -2338,7 +2494,7 @@
           : 'text-cyan-500 font-black';
     }
 
-    function renderEditAuditModalTable() {
+    window.renderEditAuditModalTable = function () {
       const tbody = document.getElementById('editAuditModalBody');
       const searchQuery = (document.getElementById('editAuditSearchInput')?.value || '').trim().toLowerCase();
       tbody.innerHTML = '';
@@ -2394,9 +2550,9 @@
       });
 
       refreshIcons();
-    }
+    };
 
-    function saveEditedAuditBatch() {
+    window.saveEditedAuditBatch = function () {
       if (!editingBatchId) return;
 
       const newDate = document.getElementById('editAuditDateInput').value;
@@ -2433,10 +2589,9 @@
         entries: updatedEntries
       };
 
-      saveAuditsToStorage();
+      syncAuditsToFirebaseAndCache();
       populateHistoryDateDropdown();
 
-      // Keep the updated date selected if it exists
       const dateSelect = document.getElementById('historyDateFilter');
       if (dateSelect && [...dateSelect.options].some(o => o.value === newDate)) {
         dateSelect.value = newDate;
@@ -2444,10 +2599,10 @@
 
       renderHistoryTable();
       closeEditAuditModal();
-      showToast(`تم حفظ تعديلات الجرد بتاريخ ${newDate} بنجاح!`, 'success');
-    }
+      showToast(`تم حفظ تعديلات الجرد ومزامنتها لحظياً!`, 'success');
+    };
 
-    function confirmDeleteAuditBatch() {
+    window.confirmDeleteAuditBatch = function () {
       const dateFilter = document.getElementById('historyDateFilter').value;
       if (dateFilter === 'all') return;
 
@@ -2456,15 +2611,15 @@
         `هل أنت متأكد من حذف جميع سجلات الجرد المحفوظة بتاريخ ${dateFilter}؟`,
         () => {
           auditHistory = auditHistory.filter(a => a.date !== dateFilter);
-          saveAuditsToStorage();
+          syncAuditsToFirebaseAndCache();
           populateHistoryDateDropdown();
           renderHistoryTable();
-          showToast(`تم حذف سجل جرد ${dateFilter}`, 'info');
+          showToast(`تم حذف سجل جرد ${dateFilter} وتحديث الفايربيز`, 'info');
         }
       );
-    }
+    };
 
-    function exportReportToPDF() {
+    window.exportReportToPDF = function () {
       const dateSelect = document.getElementById('historyDateFilter');
       const statusSelect = document.getElementById('historyStatusFilter');
 
@@ -2487,7 +2642,7 @@
       setTimeout(() => {
         window.print();
       }, 250);
-    }
+    };
 
     // =====================================================================
     // 8. TAB 4: LOCAL BACKUP, RESTORE & FACTORY RESET
@@ -2506,7 +2661,7 @@
       sizeEl.textContent = `${(bytes / 1024).toFixed(1)} KB`;
     }
 
-    function exportBackupJSON() {
+    window.exportBackupJSON = function () {
       const today = new Date();
       const yyyy = today.getFullYear();
       const mm = String(today.getMonth() + 1).padStart(2, '0');
@@ -2516,7 +2671,7 @@
       const backupPayload = {
         app: 'Glitch PlayStation & Cafe Inventory System',
         brand: 'جليتش بلايستيشن & كافيه',
-        version: '2.0',
+        version: '3.0-firebase',
         exportedAt: new Date().toISOString(),
         exportDate: dateStr,
         items,
@@ -2536,9 +2691,9 @@
       URL.revokeObjectURL(url);
 
       showToast(`تم تنزيل النسخة الاحتياطية Glitch_Cafe_Backup_${dateStr}.json`, 'success');
-    }
+    };
 
-    function handleBackupFileSelect(event) {
+    window.handleBackupFileSelect = function (event) {
       const file = event.target.files[0];
       const previewBox = document.getElementById('backupPreviewBox');
       const restoreBtn = document.getElementById('confirmRestoreBtn');
@@ -2586,20 +2741,20 @@
       };
 
       reader.readAsText(file);
-    }
+    };
 
-    function confirmRestoreBackup() {
+    window.confirmRestoreBackup = function () {
       if (!pendingBackupData) return;
 
       showConfirmDialog(
         'استعادة النسخة الاحتياطية',
-        `سيتم استبدال البيانات الحالية بـ (${pendingBackupData.items.length} صنف و ${pendingBackupData.auditHistory.length} سجل جرد). هل تريد المتابعة؟`,
+        `سيتم استبدال البيانات الحالية بـ (${pendingBackupData.items.length} صنف و ${pendingBackupData.auditHistory.length} سجل جرد) ومزامنتها مع Firebase. هل تريد المتابعة؟`,
         () => {
           items = pendingBackupData.items;
           auditHistory = pendingBackupData.auditHistory;
 
-          saveItemsToStorage();
-          saveAuditsToStorage();
+          syncItemsToFirebaseAndCache();
+          syncAuditsToFirebaseAndCache();
           initAuditEntriesFromItems();
           renderAll();
 
@@ -2609,12 +2764,12 @@
           document.getElementById('backupPreviewBox').classList.add('hidden');
           document.getElementById('confirmRestoreBtn').disabled = true;
 
-          showToast('تمت استعادة النسخة الاحتياطية بنجاح!', 'success');
+          showToast('تمت استعادة النسخة الاحتياطية ومزامنتها بنجاح!', 'success');
         }
       );
-    }
+    };
 
-    function initiateFactoryReset() {
+    window.initiateFactoryReset = function () {
       const modal = document.getElementById('factoryResetModal');
       const input = document.getElementById('resetConfirmWordInput');
       const execBtn = document.getElementById('executeFactoryResetBtn');
@@ -2628,20 +2783,20 @@
       modal.classList.add('flex');
       refreshIcons();
       setTimeout(() => input.focus(), 100);
-    }
+    };
 
-    function closeFactoryResetModal() {
+    window.closeFactoryResetModal = function () {
       const modal = document.getElementById('factoryResetModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
-    }
+    };
 
-    function validateResetConfirmationInput() {
+    window.validateResetConfirmationInput = function () {
       const val = document.getElementById('resetConfirmWordInput').value.trim();
       document.getElementById('executeFactoryResetBtn').disabled = (val !== 'مسح');
-    }
+    };
 
-    function executeFactoryReset() {
+    window.executeFactoryReset = function () {
       const val = document.getElementById('resetConfirmWordInput').value.trim();
       if (val !== 'مسح') return;
 
@@ -2653,20 +2808,36 @@
       currentAuditEntries = [];
       pendingBackupData = null;
 
+      syncItemsToFirebaseAndCache();
+      syncAuditsToFirebaseAndCache();
+
       setDefaultAuditDate();
       renderAll();
       closeFactoryResetModal();
 
-      showToast('تم مسح البرنامج بالكامل وإعادة ضبط المصنع بنجاح', 'info');
+      showToast('تم مسح البرنامج بالكامل محلياً وعلى الفايربيز', 'info');
       switchTab('items');
+    };
+
+    // Initialize Application
+    initTheme();
+    loadFromLocalStorageFallback();
+    setDefaultAuditDate();
+    initAuditEntriesFromItems();
+    renderAll();
+    refreshIcons();
+    initFirebaseRealtimeListeners();
+
+    window.addEventListener('afterprint', () => {
+      document.body.classList.remove('print-mode-blank', 'print-mode-history');
+    });
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
     }
   </script>
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js');
-    });
-  }
-</script>
 </body>
 </html>
