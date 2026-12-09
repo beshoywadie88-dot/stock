@@ -515,7 +515,7 @@
             class="app-pill px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs font-extrabold border border-amber-500/40 bg-amber-500/10 text-amber-500 transition">
             <span id="firebaseStatusDot" class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
             <span id="firebaseStatusEmoji">🟡</span>
-            <span id="firebaseStatusText">جاري الاتصال بالفايربيز...</span>
+            <span id="firebaseStatusText">جاري الاتصال ...</span>
           </div>
 
           <div class="app-pill px-3.5 py-2 rounded-xl flex items-center gap-2">
@@ -1215,7 +1215,7 @@
         badge.className = 'app-pill px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs font-extrabold border border-emerald-500/40 bg-emerald-500/10 text-emerald-500 transition';
         dot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-emerald-500';
         emoji.textContent = '🟢';
-        text.textContent = 'متصل أونلاين بالفايربيز';
+        text.textContent = 'متصل أونلاين ';
       } else {
         badge.className = 'app-pill px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs font-extrabold border border-rose-500/40 bg-rose-500/10 text-rose-500 transition';
         dot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse';
@@ -1322,7 +1322,7 @@
 
         if (connected) {
           if (hasShownReconnectToast) {
-            showToast('عاد الاتصال بالفايربيز وتمت مزامنة البيانات لحظياً 🟢', 'success');
+            showToast('عاد الاتصال وتمت مزامنة البيانات لحظياً 🟢', 'success');
             // Push latest local cache upon reconnection to ensure any offline changes sync
             set(itemsRef, items).catch(() => {});
             set(auditsRef, auditHistory).catch(() => {});
