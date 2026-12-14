@@ -3,8 +3,9 @@
 <head>
   <link rel="manifest" href="manifest.json">
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>جليتش بلايستيشن & كافيه | إدارة المخزون والجرد الأسبوعي</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B0F19" />
+  <title>جليتش بلايستيشن وكافيه | إدارة المخزون والجرد</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -19,11 +20,11 @@
 
   <style>
     /* =====================================================================
-       THEME VARIABLES (DARK MODE DEFAULT & LIGHT MODE)
+       THEME VARIABLES & RESPONSIVE TOKENS (NO HORIZONTAL OVERFLOW)
        ===================================================================== */
     :root {
       --bg-page: #0B0F19;
-      --bg-header: rgba(15, 23, 42, 0.88);
+      --bg-header: rgba(15, 23, 42, 0.90);
       --bg-card: #111827;
       --bg-subcard: #090D16;
       --bg-input: #090D16;
@@ -40,7 +41,7 @@
 
     html.light-theme {
       --bg-page: #F1F5F9;
-      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-header: rgba(255, 255, 255, 0.95);
       --bg-card: #FFFFFF;
       --bg-subcard: #F8FAFC;
       --bg-input: #FFFFFF;
@@ -55,18 +56,33 @@
       --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.07);
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
     }
 
-    body {
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
       font-family: 'Cairo', sans-serif;
       background-color: var(--bg-page);
       color: var(--text-primary);
-      margin: 0;
-      padding: 0;
-      overflow-x: hidden;
       transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Responsive fluid font helpers */
+    .brand-title-fluid {
+      font-size: clamp(1.75rem, 5vw, 2.85rem);
+      line-height: 1.15;
+    }
+    .brand-subtitle-fluid {
+      font-size: clamp(0.95rem, 2.6vw, 1.35rem);
+      line-height: 1.4;
+    }
+    .action-card-title-fluid {
+      font-size: clamp(1.1rem, 3vw, 1.45rem);
     }
 
     /* Theme-aware Surface Classes */
@@ -132,8 +148,8 @@
 
     /* Custom Scrollbar */
     ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
     }
     ::-webkit-scrollbar-track {
       background: var(--bg-page);
@@ -176,6 +192,7 @@
       body {
         background: #FFFFFF !important;
         color: #0F172A !important;
+        overflow: visible !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
@@ -221,7 +238,6 @@
         font-weight: 700 !important;
       }
 
-      /* Mode-based print visibility (Blank Audit Sheet vs. History Report) */
       body.print-mode-blank #blankAuditSheetPrint {
         display: block !important;
       }
@@ -244,17 +260,57 @@
 
   <!-- Ambient Glow (Screen Only) -->
   <div class="fixed inset-0 pointer-events-none overflow-hidden no-print z-0">
-    <div class="absolute -top-24 -right-24 w-96 h-96 bg-purple-600/15 rounded-full blur-3xl"></div>
-    <div class="absolute top-1/3 -left-24 w-80 h-80 bg-cyan-500/15 rounded-full blur-3xl"></div>
-    <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-pink-500/10 rounded-full blur-3xl"></div>
+    <div class="absolute -top-24 -right-24 w-80 h-80 bg-purple-600/15 rounded-full blur-3xl"></div>
+    <div class="absolute top-1/3 -left-24 w-72 h-72 bg-cyan-500/15 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-0 right-1/4 w-80 h-80 bg-pink-500/10 rounded-full blur-3xl"></div>
   </div>
 
   <!-- Toast Notifications Container -->
-  <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none no-print px-4 sm:px-0"></div>
+  <div id="toastContainer" class="fixed bottom-4 left-4 right-4 sm:right-auto sm:left-5 z-50 flex flex-col gap-2.5 max-w-sm w-auto sm:w-full pointer-events-none no-print"></div>
 
   <!-- =====================================================================
-       MODALS (CONFIRMATION, EDIT ITEM, EDIT AUDIT BATCH, FACTORY RESET)
+       MODALS: PASSWORD PROMPT, CONFIRMATION, EDIT ITEM, EDIT AUDIT, RESET
        ===================================================================== -->
+
+  <!-- Password Modal (System Audit & Dashboard Gate) -->
+  <div id="passwordModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 no-print">
+    <div class="app-card rounded-2xl max-w-sm w-full p-6 shadow-2xl border-2 border-cyan-500/35 space-y-5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div id="passwordModalIconBox" class="p-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-500">
+            <i id="passwordModalIcon" data-lucide="lock" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h3 id="passwordModalTitle" class="text-lg font-black text-main">إدخال الرقم السري</h3>
+            <p id="passwordModalSubtitle" class="text-xs text-dim font-semibold">يرجى إدخال الباسورد للمتابعة</p>
+          </div>
+        </div>
+        <button type="button" onclick="closePasswordModal()" class="text-dim hover:text-main p-1.5 rounded-lg transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="passwordModalForm" class="space-y-4">
+        <div>
+          <label for="passwordModalInput" class="block text-xs font-extrabold text-sub mb-1.5">الرقم السري</label>
+          <input type="password" id="passwordModalInput" required autocomplete="off" placeholder="••••"
+            class="app-input w-full rounded-xl px-4 py-3 text-center text-base font-black tracking-widest" />
+          <p id="passwordModalError" class="hidden text-xs text-rose-500 font-bold mt-1.5">الرقم السري غير صحيح، حاول مرة أخرى.</p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-1">
+          <button type="button" onclick="closePasswordModal()" class="app-pill px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm hover:opacity-85 transition">
+            إلغاء
+          </button>
+          <button type="submit"
+            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-extrabold text-xs sm:text-sm shadow-lg transition">
+            تأكيد الدخول
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- General Confirmation Modal -->
   <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 no-print">
     <div class="app-card rounded-2xl max-w-md w-full p-6 shadow-2xl">
@@ -312,13 +368,9 @@
     </div>
   </div>
 
-  <!-- =====================================================================
-       MODAL: EDIT SAVED AUDIT RECORD / BATCH (تعديل سجل الجرد)
-       ===================================================================== -->
+  <!-- Edit Saved Audit Record / Batch Modal -->
   <div id="editAuditModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-5 no-print">
     <div class="app-card rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border-2 border-amber-500/40">
-      
-      <!-- Modal Header -->
       <div class="p-4 sm:p-5 border-b border-[var(--border-main)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-3">
           <div class="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-500">
@@ -338,11 +390,8 @@
         </button>
       </div>
 
-      <!-- Modal Toolbar -->
       <div class="p-4 app-subcard border-b border-[var(--border-main)] space-y-3">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-          
-          <!-- Batch Selector -->
           <div id="editAuditBatchSelectWrapper" class="md:col-span-4 hidden">
             <label for="editAuditBatchSelect" class="block text-xs font-extrabold text-sub mb-1">اختر عملية الجرد للتعديل</label>
             <select id="editAuditBatchSelect" onchange="switchEditingAuditBatch(this.value)"
@@ -350,7 +399,6 @@
             </select>
           </div>
 
-          <!-- Edit Audit Date -->
           <div id="editAuditDateWrapper" class="md:col-span-3">
             <label for="editAuditDateInput" class="block text-xs font-extrabold text-sub mb-1 flex items-center gap-1">
               <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-500"></i>
@@ -360,7 +408,6 @@
               class="app-input w-full rounded-xl px-3 py-2 text-xs sm:text-sm font-bold" />
           </div>
 
-          <!-- Search Inside Audit Modal -->
           <div id="editAuditSearchWrapper" class="md:col-span-5">
             <label for="editAuditSearchInput" class="block text-xs font-extrabold text-sub mb-1">بحث سريع داخل أصناف الجرد</label>
             <div class="relative">
@@ -370,7 +417,6 @@
             </div>
           </div>
 
-          <!-- Quick Mistake-Fix Action: Match Actual = System -->
           <div class="md:col-span-4 flex items-center justify-end gap-2">
             <button type="button" onclick="matchAllActualToSystemInModal()" title="جعل الفعلي مساوياً للسيستم لتصفير الفروقات"
               class="w-full py-2 px-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-500 border border-sky-500/30 font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
@@ -380,12 +426,11 @@
           </div>
         </div>
 
-        <!-- Live Calculation Summary Bar Inside Modal -->
         <div class="pt-2 border-t border-[var(--border-main)] flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
-          <div class="flex flex-wrap items-center gap-3">
-            <span class="text-cyan-500">إجمالي السيستم: <span id="modalTotalSystem">0</span></span>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="text-cyan-500">السيستم: <span id="modalTotalSystem">0</span></span>
             <span class="text-dim">|</span>
-            <span class="text-pink-500">إجمالي الفعلي: <span id="modalTotalActual">0</span></span>
+            <span class="text-pink-500">الفعلي: <span id="modalTotalActual">0</span></span>
             <span class="text-dim">|</span>
             <span class="text-emerald-500">الزيادة: <span id="modalTotalSurplus">+0.00 ج.م</span></span>
             <span class="text-dim">|</span>
@@ -399,9 +444,8 @@
         </div>
       </div>
 
-      <!-- Editable Rows Table -->
       <div class="flex-1 overflow-y-auto overflow-x-auto">
-        <table class="w-full text-right border-collapse">
+        <table class="w-full text-right border-collapse min-w-[680px]">
           <thead class="sticky top-0 z-10">
             <tr class="app-table-head text-xs">
               <th class="py-3 px-3 font-extrabold w-12 text-center">م</th>
@@ -411,16 +455,13 @@
               <th class="py-3 px-2 font-extrabold w-28 text-center text-pink-500">الفعلي</th>
               <th class="py-3 px-2 font-extrabold w-24 text-center">الفرق (قطع)</th>
               <th class="py-3 px-3 font-extrabold w-32 text-center">الفرق (فلوس)</th>
-              <th class="py-3 px-2 font-extrabold w-16 text-center" title="مطابقة هذا الصنف فقط">مطابقة</th>
+              <th class="py-3 px-2 font-extrabold w-16 text-center">مطابقة</th>
             </tr>
           </thead>
-          <tbody id="editAuditModalBody" class="text-xs sm:text-sm">
-            <!-- Populated by JS -->
-          </tbody>
+          <tbody id="editAuditModalBody" class="text-xs sm:text-sm"></tbody>
         </table>
       </div>
 
-      <!-- Modal Footer Actions -->
       <div class="p-4 sm:p-5 border-t border-[var(--border-main)] flex flex-col sm:flex-row items-center justify-between gap-3">
         <p class="text-xs text-dim font-semibold">
           سيتم مزامنة التعديلات مع Firebase والتخزين المحلي فوراً وتحديث التقارير لحظياً.
@@ -453,7 +494,7 @@
       </div>
 
       <div class="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-xs sm:text-sm text-sub leading-relaxed">
-        أنت على وشك حذف <strong id="resetSummaryText" class="text-rose-500">كافة البيانات</strong> وإعادة ضبط برنامج <strong>جليتش بلايستيشن & كافيه</strong> بالكامل (محلياً وعلى Firebase).
+        أنت على وشك حذف <strong id="resetSummaryText" class="text-rose-500">كافة البيانات</strong> وإعادة ضبط برنامج <strong class="headerBrandNameText">جليتش</strong> بالكامل (محلياً وعلى Firebase).
       </div>
 
       <div>
@@ -477,202 +518,930 @@
   </div>
 
   <!-- =====================================================================
-       HEADER & NAVIGATION BAR
+       TOP BAR: HOME ICON + CONNECTION STATUS + THEME + ICON-ONLY DASHBOARD BTN
        ===================================================================== -->
-  <header class="app-header relative z-20 backdrop-blur-xl sticky top-0 no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-4">
-      
-      <!-- Top Row: Brand Identity + Online Indicator + Quick Stats + Theme Toggle -->
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <!-- Brand Logo & Title -->
-        <div class="flex items-center gap-3.5">
-          <div class="relative group shrink-0">
-            <div class="absolute -inset-1 bg-gradient-to-r from-cyan-500 via-purple-500 to-pink-500 rounded-2xl blur opacity-70 group-hover:opacity-100 transition duration-300"></div>
-            <div class="relative w-12 h-12 bg-slate-900 rounded-2xl flex items-center justify-center border border-white/15">
-              <i data-lucide="gamepad-2" class="w-7 h-7 text-cyan-400"></i>
-            </div>
-          </div>
-          <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="text-xl sm:text-2xl font-black tracking-tight bg-gradient-to-l from-cyan-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">
-                جليتش بلايستيشن & كافيه
-              </h1>
-              <span class="px-2.5 py-0.5 text-[11px] font-extrabold rounded-full bg-cyan-500/15 text-cyan-500 border border-cyan-500/30">
-                GLITCH SYSTEM
-              </span>
-            </div>
-            <p class="text-xs sm:text-sm text-dim font-semibold mt-0.5 flex items-center gap-1.5">
-              <i data-lucide="coffee" class="w-3.5 h-3.5 text-pink-500"></i>
-              <span>نظام إدارة المخزون والجرد الأسبوعي الذكي • مزامنة فورية</span>
-            </p>
-          </div>
-        </div>
+  <header class="app-header relative z-20 backdrop-blur-xl sticky top-0 no-print w-full">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-2">
 
-        <!-- Online Indicator + Counters & Theme Toggle -->
-        <div class="flex flex-wrap items-center gap-2.5">
-          <!-- Firebase Online / Offline Indicator Badge -->
-          <div id="firebaseConnectionBadge" title="حالة الاتصال بقاعدة بيانات Firebase Realtime Database"
-            class="app-pill px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs font-extrabold border border-amber-500/40 bg-amber-500/10 text-amber-500 transition">
-            <span id="firebaseStatusDot" class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
-            <span id="firebaseStatusEmoji">🟡</span>
-            <span id="firebaseStatusText">جاري الاتصال ...</span>
-          </div>
+      <!-- Left/Start: Home Navigation Button + Brand Mini Pill -->
+      <div class="flex items-center gap-2 min-w-0">
+        <button type="button" onclick="goHome()" title="الواجهة الرئيسية"
+          class="app-pill p-2.5 rounded-xl hover:border-cyan-500 flex items-center gap-2 shrink-0 transition active:scale-95">
+          <i data-lucide="home" class="w-4 h-4 sm:w-5 sm:h-5 text-cyan-500"></i>
+          <span class="hidden sm:inline text-xs font-extrabold text-main">الرئيسية</span>
+        </button>
 
-          <div class="app-pill px-3.5 py-2 rounded-xl flex items-center gap-2">
-            <i data-lucide="package" class="w-4 h-4 text-cyan-500"></i>
-            <span class="text-xs text-dim font-semibold">الأصناف:</span>
-            <span id="headerItemsCount" class="text-sm font-black text-main">0</span>
-          </div>
-
-          <div class="app-pill px-3.5 py-2 rounded-xl flex items-center gap-2">
-            <i data-lucide="clipboard-check" class="w-4 h-4 text-pink-500"></i>
-            <span class="text-xs text-dim font-semibold">عمليات الجرد:</span>
-            <span id="headerAuditsCount" class="text-sm font-black text-main">0</span>
-          </div>
-
-          <!-- Light / Dark Theme Toggle Button -->
-          <button type="button" id="themeToggleBtn" onclick="toggleTheme()"
-            class="app-pill px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs sm:text-sm font-extrabold hover:border-cyan-500 transition cursor-pointer active:scale-95">
-            <i id="themeToggleIcon" data-lucide="sun" class="w-4 h-4 text-amber-400"></i>
-            <span id="themeToggleLabel" class="text-main">الوضع النهاري</span>
-          </button>
+        <div class="min-w-0 truncate">
+          <span class="headerBrandNameText text-sm sm:text-base font-black bg-gradient-to-l from-cyan-500 via-purple-500 to-pink-500 bg-clip-text text-transparent truncate block">
+            جليتش
+          </span>
         </div>
       </div>
 
-      <!-- Bottom Row: 4 Main Tabs Navigation -->
-      <nav class="grid grid-cols-2 lg:grid-cols-4 gap-2 p-1.5 rounded-2xl app-subcard">
-        <button type="button" id="tabBtn-items" onclick="switchTab('items')"
-          class="tab-btn flex items-center justify-center gap-2 py-3 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition-all duration-200 bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg">
-          <i data-lucide="package-plus" class="w-4 h-4 shrink-0"></i>
-          <span>1. إدارة الأصناف</span>
+      <!-- Right/End: Connection Badge + Theme Toggle + ICON-ONLY Dashboard Button -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- Firebase Connection Indicator -->
+        <div id="firebaseConnectionBadge" title="حالة الاتصال بقاعدة بيانات Firebase Realtime Database"
+          class="app-pill px-2.5 sm:px-3.5 py-2 rounded-xl flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold border border-amber-500/40 bg-amber-500/10 text-amber-500 transition">
+          <span id="firebaseStatusDot" class="inline-block w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+          <span id="firebaseStatusEmoji">🟡</span>
+          <span id="firebaseStatusText" class="hidden md:inline">جاري الاتصال ...</span>
+        </div>
+
+        <!-- Theme Toggle Button -->
+        <button type="button" id="themeToggleBtn" onclick="toggleTheme()" title="تبديل الوضع الليلي / النهاري"
+          class="app-pill p-2 sm:px-3 sm:py-2 rounded-xl flex items-center gap-1.5 text-xs font-extrabold hover:border-cyan-500 transition active:scale-95">
+          <i id="themeToggleIcon" data-lucide="sun" class="w-4 h-4 text-amber-400"></i>
+          <span id="themeToggleLabel" class="hidden lg:inline text-main">الوضع النهاري</span>
         </button>
 
-        <button type="button" id="tabBtn-audit" onclick="switchTab('audit')"
-          class="tab-btn flex items-center justify-center gap-2 py-3 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition-all duration-200 text-dim hover:text-main">
-          <i data-lucide="clipboard-list" class="w-4 h-4 shrink-0"></i>
-          <span>2. إضافة جرد جديد</span>
+        <!-- ICON-ONLY DASHBOARD BUTTON (NO TEXT / NO LABEL) -->
+        <button type="button" id="topDashboardIconBtn" onclick="handleDashboardIconClick()" aria-label="الداشبورد" title="الداشبورد"
+          class="relative p-2.5 rounded-xl bg-gradient-to-r from-cyan-500 via-purple-600 to-pink-600 hover:from-cyan-400 hover:to-pink-500 text-white shadow-lg shadow-purple-500/25 flex items-center justify-center transition active:scale-95">
+          <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          <span id="dashboardLockIndicatorDot" class="absolute -top-1 -left-1 w-2.5 h-2.5 rounded-full bg-amber-400 border-2 border-[var(--bg-page)]"></span>
         </button>
+      </div>
 
-        <button type="button" id="tabBtn-history" onclick="switchTab('history')"
-          class="tab-btn flex items-center justify-center gap-2 py-3 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition-all duration-200 text-dim hover:text-main">
-          <i data-lucide="file-spreadsheet" class="w-4 h-4 shrink-0"></i>
-          <span>3. سجل الجرد والتقارير</span>
-        </button>
-
-        <button type="button" id="tabBtn-backup" onclick="switchTab('backup')"
-          class="tab-btn flex items-center justify-center gap-2 py-3 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition-all duration-200 text-dim hover:text-main">
-          <i data-lucide="database-backup" class="w-4 h-4 shrink-0"></i>
-          <span>4. النسخ الاحتياطي والضبط</span>
-        </button>
-      </nav>
     </div>
   </header>
 
   <!-- =====================================================================
        MAIN CONTENT AREA
        ===================================================================== -->
-  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
 
     <!-- ===================================================================
-         TAB 1: ITEMS MANAGEMENT (إدارة الأصناف)
+         VIEW 1: HOME SCREEN (الواجهة الرئيسية للبراند)
          =================================================================== -->
-    <section id="tab-items" class="tab-panel space-y-6 no-print">
-      
-      <!-- Add New Item Form Card -->
-      <div class="app-card rounded-2xl p-5 sm:p-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-          <div class="flex items-center gap-2.5">
-            <div class="p-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-500">
-              <i data-lucide="plus-circle" class="w-5 h-5"></i>
+    <section id="view-home" class="app-view space-y-6 sm:space-y-8 no-print">
+      <div class="max-w-3xl mx-auto flex flex-col items-center text-center space-y-5 sm:space-y-6">
+
+        <!-- Brand Image (Editable via URL from last tab) -->
+        <div class="relative group mt-1">
+          <div class="absolute -inset-1.5 bg-gradient-to-r from-cyan-500 via-purple-500 to-pink-500 rounded-3xl blur-md opacity-60 group-hover:opacity-90 transition duration-300"></div>
+          <div class="relative w-28 h-28 sm:w-36 sm:h-36 rounded-3xl overflow-hidden app-card border-2 border-white/15 flex items-center justify-center">
+            <img id="homeBrandImage" src="" alt="صورة البراند"
+              class="w-full h-full object-cover hidden"
+              onerror="handleBrandImageError()"
+              onload="handleBrandImageLoad()" />
+            <div id="homeBrandFallbackIcon" class="flex flex-col items-center justify-center text-cyan-400 p-3">
+              <i data-lucide="gamepad-2" class="w-12 h-12 sm:w-14 sm:h-14"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Brand Name & Smaller Subtitle -->
+        <div class="space-y-1.5 px-2 w-full">
+          <h1 id="homeBrandName" class="brand-title-fluid font-black tracking-tight bg-gradient-to-l from-cyan-400 via-purple-400 to-pink-400 bg-clip-text text-transparent break-words">
+            جليتش
+          </h1>
+          <p id="homeBrandSubtitle" class="brand-subtitle-fluid font-extrabold text-dim break-words">
+            بلايستيشن وكافيه
+          </p>
+        </div>
+
+        <!-- Pending Audits Quick Strip (If any pending audit exists) -->
+        <div id="homePendingAuditsBanner" class="hidden w-full app-card rounded-2xl p-3.5 sm:p-4 border border-amber-500/40 bg-amber-500/5 text-right">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5">
+              <div class="p-2 rounded-xl bg-amber-500/15 text-amber-500 shrink-0">
+                <i data-lucide="clock" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="text-xs sm:text-sm font-black text-main">يوجد جرد معلق بانتظار استكمال الطرف الآخر أو التسجيل</p>
+                <p id="homePendingAuditsListText" class="text-[11px] sm:text-xs text-amber-500 font-bold mt-0.5"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two Large Action Icons: Actual Audit & System Audit (Password Protected) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 w-full pt-1">
+
+          <!-- Large Icon Card 1: تسجيل جرد فعلي -->
+          <button type="button" onclick="openEntryAuditScreen('actual')"
+            class="app-card group rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-3.5 border-2 border-pink-500/30 hover:border-pink-500 transition-all duration-200 active:scale-[0.98]">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-pink-500/20 to-purple-600/20 border border-pink-500/40 flex items-center justify-center text-pink-500 group-hover:scale-105 transition">
+              <i data-lucide="clipboard-check" class="w-9 h-9 sm:w-11 sm:h-11"></i>
+            </div>
+            <div class="space-y-1">
+              <span class="action-card-title-fluid font-black text-main block">تسجيل جرد فعلي</span>
+              <span class="text-xs text-dim font-bold block">إدخال التاريخ والكميات الفعلية للأصناف</span>
+            </div>
+          </button>
+
+          <!-- Large Icon Card 2: تسجيل جرد سيستم (Protected by Secret PIN/Password) -->
+          <button type="button" onclick="openEntryAuditScreen('system')"
+            class="app-card group rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-3.5 border-2 border-cyan-500/30 hover:border-cyan-500 transition-all duration-200 active:scale-[0.98] relative">
+            <span class="absolute top-3.5 left-3.5 p-2 rounded-xl bg-cyan-500/15 text-cyan-500 border border-cyan-500/30" title="محمي برقم سري">
+              <i data-lucide="key-round" class="w-4 h-4"></i>
+            </span>
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border border-cyan-500/40 flex items-center justify-center text-cyan-500 group-hover:scale-105 transition">
+              <i data-lucide="monitor-check" class="w-9 h-9 sm:w-11 sm:h-11"></i>
+            </div>
+            <div class="space-y-1">
+              <span class="action-card-title-fluid font-black text-main block">تسجيل جرد سيستم</span>
+              <span class="text-xs text-dim font-bold block">برقم سري • إدخال أرصدة السيستم ودمج الجرد</span>
+            </div>
+          </button>
+
+        </div>
+
+        <!-- Compact Quick Counts Footer Strip on Home -->
+        <div class="w-full grid grid-cols-2 gap-3 pt-1">
+          <div class="app-subcard rounded-2xl p-3 flex items-center justify-center gap-2">
+            <i data-lucide="package" class="w-4 h-4 text-cyan-500"></i>
+            <span class="text-xs text-dim font-bold">الأصناف:</span>
+            <span id="homeItemsCount" class="text-sm font-black text-main">0</span>
+          </div>
+          <div class="app-subcard rounded-2xl p-3 flex items-center justify-center gap-2">
+            <i data-lucide="history" class="w-4 h-4 text-purple-500"></i>
+            <span class="text-xs text-dim font-bold">سجلات الجرد:</span>
+            <span id="homeAuditsCount" class="text-sm font-black text-main">0</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 2: ENTRY AUDIT SCREEN (تسجيل جرد فعلي / تسجيل جرد سيستم)
+         =================================================================== -->
+    <section id="view-entry-audit" class="app-view hidden space-y-5 no-print">
+
+      <!-- Entry Header & Mode Banner -->
+      <div class="app-card rounded-2xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="entryModeBadgeIcon" class="p-3 rounded-2xl bg-pink-500/15 border border-pink-500/30 text-pink-500 shrink-0">
+              <i data-lucide="clipboard-check" class="w-6 h-6"></i>
             </div>
             <div>
-              <h2 class="text-lg font-extrabold text-main">إضافة صنف جديد للمخزون</h2>
-              <p class="text-xs text-dim">أدخل اسم الصنف وسعر البيع الأساسي ليظهر في قائمة الجرد وينعكس لحظياً لجميع الأجهزة</p>
+              <h2 id="entryModeTitle" class="text-lg sm:text-2xl font-black text-main">تسجيل جرد فعلي</h2>
+              <p id="entryModeSubtitle" class="text-xs sm:text-sm text-dim font-semibold mt-0.5">
+                اختر التاريخ أولاً ثم أدخل رقم كل صنف وسيتم ربطه بأي جرد معلق لنفس التاريخ
+              </p>
             </div>
           </div>
 
-          <button type="button" onclick="loadSampleItems()"
-            class="app-pill px-4 py-2 rounded-xl text-xs font-extrabold text-cyan-500 hover:border-cyan-500 flex items-center justify-center gap-1.5 transition self-start sm:self-auto">
-            <i data-lucide="sparkles" class="w-4 h-4"></i>
-            <span>إضافة أصناف مقترحة للكافيه</span>
+          <button type="button" onclick="goHome()" class="app-pill px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 self-start sm:self-auto hover:border-cyan-500 transition">
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            <span>رجوع للرئيسية</span>
           </button>
         </div>
 
-        <form id="addItemForm" class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
-          <div class="sm:col-span-6">
-            <label for="itemNameInput" class="block text-xs font-extrabold text-sub mb-1.5">اسم الصنف</label>
-            <input type="text" id="itemNameInput" required placeholder="مثال: كانز بيبسي / قهوة تركي / إندومي..."
-              class="app-input w-full rounded-xl px-4 py-3 text-sm font-bold" />
+        <!-- Step 1: Date Selection + Pending Audit Selector -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 pt-3 border-t border-[var(--border-main)] items-end">
+          <div class="md:col-span-4">
+            <label for="entryAuditDateInput" class="block text-xs font-extrabold text-sub mb-1.5 flex items-center gap-1.5">
+              <i data-lucide="calendar" class="w-4 h-4 text-cyan-500"></i>
+              <span>1. اختر تاريخ الجرد</span>
+            </label>
+            <input type="date" id="entryAuditDateInput" onchange="handleEntryDateChange()"
+              class="app-input w-full rounded-xl px-4 py-2.5 text-sm font-bold" />
           </div>
 
-          <div class="sm:col-span-3">
-            <label for="itemPriceInput" class="block text-xs font-extrabold text-sub mb-1.5">السعر الأساسي (ج.م)</label>
-            <input type="number" id="itemPriceInput" step="0.01" min="0" required placeholder="0.00"
-              class="app-input w-full rounded-xl px-4 py-3 text-sm font-bold" />
+          <div id="pendingAuditSelectWrapper" class="md:col-span-5 hidden">
+            <label for="pendingAuditSelect" class="block text-xs font-extrabold text-amber-500 mb-1.5 flex items-center gap-1.5">
+              <i data-lucide="git-merge" class="w-4 h-4"></i>
+              <span>جرد معلق متاح (اختر لاستكماله وإضافة الأرقام)</span>
+            </label>
+            <select id="pendingAuditSelect" onchange="handlePendingAuditSelectChange(this.value)"
+              class="app-input w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold border-amber-500/50">
+            </select>
           </div>
 
-          <div class="sm:col-span-3">
-            <button type="submit"
-              class="w-full py-3 px-5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-extrabold text-sm shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2 transition active:scale-[0.98]">
-              <i data-lucide="plus" class="w-5 h-5"></i>
-              <span>إضافة الصنف</span>
+          <div id="entryActionsCol" class="md:col-span-3 flex items-center gap-2">
+            <button type="button" onclick="clearEntryNumbers()"
+              class="app-pill w-full py-2.5 px-3.5 rounded-xl text-xs font-extrabold text-amber-500 hover:border-amber-500 flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              <span>تصفير الأرقام</span>
             </button>
           </div>
-        </form>
+        </div>
+
+        <!-- Pending / Merge Status Alert Box -->
+        <div id="entryMergeStatusBox" class="p-3.5 rounded-xl app-subcard border border-cyan-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-bold">
+          <div class="flex items-center gap-2 text-main">
+            <i data-lucide="info" class="w-4 h-4 text-cyan-500 shrink-0"></i>
+            <span id="entryMergeStatusText">سيتم حفظ هذا الطرف كجرد معلق حتى يكتمل الطرف الآخر أو يتم تسجيله داخل الداشبورد.</span>
+          </div>
+          <span id="entryMergeCounterpartBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-extrabold shrink-0 self-start sm:self-auto">
+            حالة الطرف الآخر: غير مسجل بعد
+          </span>
+        </div>
       </div>
 
-      <!-- Items List Table Card -->
+      <!-- Step 2: Items Table (Number Only Input per Item) -->
       <div class="app-card rounded-2xl overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-[var(--border-main)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-2">
-            <i data-lucide="list-ordered" class="w-5 h-5 text-cyan-500"></i>
-            <h3 class="font-extrabold text-main text-base sm:text-lg">قائمة الأصناف المسجلة</h3>
-            <span class="text-xs text-dim hidden md:inline">(اسحب الصنف أو استخدم الأسهم لتغيير ترتيبه والترقيم تلقائي)</span>
+            <i data-lucide="list-checks" class="w-5 h-5 text-cyan-500"></i>
+            <h3 class="font-extrabold text-main text-sm sm:text-base">2. أدخل رقم كل صنف</h3>
           </div>
-
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
-            <!-- Export Blank Audit Sheet PDF Button -->
-            <button type="button" onclick="exportBlankAuditSheetPDF()"
-              class="py-2 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 transition active:scale-[0.98] whitespace-nowrap">
-              <i data-lucide="printer" class="w-4 h-4"></i>
-              <span>تصدير PDF لورقة الجرد الفارغة</span>
-            </button>
-
-            <!-- Search Input -->
-            <div class="relative w-full sm:w-60">
-              <i data-lucide="search" class="w-4 h-4 text-dim absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-              <input type="text" id="itemsSearchInput" oninput="renderItemsTable()" placeholder="بحث عن صنف..."
-                class="app-input w-full rounded-xl pr-10 pl-4 py-2 text-xs sm:text-sm font-semibold" />
-            </div>
+          <div class="relative w-full sm:w-64">
+            <i data-lucide="search" class="w-4 h-4 text-dim absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input type="text" id="entrySearchInput" oninput="renderEntryAuditTable()" placeholder="بحث عن صنف..."
+              class="app-input w-full rounded-xl pr-9 pl-3 py-2 text-xs sm:text-sm font-semibold" />
           </div>
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-right border-collapse">
+          <table class="w-full text-right border-collapse min-w-[420px]">
             <thead>
               <tr class="app-table-head text-xs sm:text-sm">
-                <th class="py-3.5 px-3 font-extrabold w-24 text-center">الترتيب</th>
-                <th class="py-3.5 px-3 font-extrabold w-16 text-center">م</th>
+                <th class="py-3.5 px-3 font-extrabold w-14 text-center">م</th>
                 <th class="py-3.5 px-4 font-extrabold">اسم الصنف</th>
-                <th class="py-3.5 px-4 font-extrabold w-36">السعر الأساسي</th>
-                <th class="py-3.5 px-4 font-extrabold w-32 text-center">إجراءات</th>
+                <th id="entryNumberColumnHeader" class="py-3.5 px-3 sm:px-5 font-extrabold w-36 sm:w-44 text-center text-pink-500">
+                  العدد الفعلي
+                </th>
               </tr>
             </thead>
-            <tbody id="itemsTableBody" class="text-sm">
-              <!-- Populated by JS -->
-            </tbody>
+            <tbody id="entryAuditTableBody" class="text-sm"></tbody>
+            <tfoot class="app-table-foot font-extrabold text-sm">
+              <tr>
+                <td colspan="2" class="py-3.5 px-4 text-main font-black">
+                  إجمالي العدد المدخل (<span id="entryItemsCountLabel">0</span> صنف):
+                </td>
+                <td id="entryTotalQtyCell" class="py-3.5 px-3 sm:px-5 text-center font-black text-base text-cyan-500">
+                  0
+                </td>
+              </tr>
+            </tfoot>
           </table>
         </div>
 
-        <!-- Empty State -->
-        <div id="itemsEmptyState" class="py-14 px-4 text-center">
-          <div class="w-16 h-16 mx-auto mb-3 rounded-2xl app-subcard flex items-center justify-center text-dim">
-            <i data-lucide="package-open" class="w-8 h-8"></i>
-          </div>
-          <h4 class="text-base font-extrabold text-main">لا توجد أصناف مضافة حتى الآن</h4>
-          <p class="text-xs text-dim mt-1 max-w-sm mx-auto">ابدأ بإضافة أصناف الكافيه والبلايستيشن من النموذج بالأعلى أو اضغط على "إضافة أصناف مقترحة".</p>
+        <div id="entryAuditEmptyState" class="hidden py-12 px-4 text-center">
+          <p class="text-sm font-bold text-dim">لا توجد أصناف مسجلة حالياً. أضف الأصناف من الداشبورد أولاً.</p>
+        </div>
+
+        <!-- Bottom Action Buttons: Save Pending OR Register Inside Dashboard (Merge & Finalize) -->
+        <div class="p-4 sm:p-5 border-t border-[var(--border-main)] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <button type="button" onclick="saveAsPendingAudit()"
+            class="py-3 px-5 rounded-xl app-pill hover:border-amber-500 text-amber-500 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-[0.98]">
+            <i data-lucide="bookmark-plus" class="w-4 h-4"></i>
+            <span>حفظ كجرد معلق (لاستكماله لاحقاً)</span>
+          </button>
+
+          <button type="button" id="registerInsideDashboardBtn" onclick="registerInsideDashboard()"
+            class="py-3.5 px-6 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-600 to-cyan-600 hover:from-emerald-400 hover:to-cyan-500 text-white font-black text-xs sm:text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+            <i data-lucide="layers" class="w-5 h-5"></i>
+            <span>تسجيل داخل الداشبورد (دمج وحساب الفروق)</span>
+          </button>
         </div>
       </div>
+
+    </section>
+
+    <!-- ===================================================================
+         VIEW 3: FULL DASHBOARD VIEW (صفحة الداشبورد الكاملة)
+         =================================================================== -->
+    <section id="view-dashboard" class="app-view hidden space-y-6">
+
+      <!-- Dashboard Header & 4 Tabs (No-Print) -->
+      <div class="app-card rounded-2xl p-4 sm:p-6 space-y-4 no-print">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="p-2.5 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-purple-600/20 border border-cyan-500/30 text-cyan-400 shrink-0">
+              <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-lg sm:text-2xl font-black text-main">
+                  لوحة تحكم <span class="headerBrandNameText">جليتش</span>
+                </h2>
+                <span class="px-2.5 py-0.5 text-[11px] font-extrabold rounded-full bg-cyan-500/15 text-cyan-500 border border-cyan-500/30">
+                  DASHBOARD
+                </span>
+              </div>
+              <p class="text-xs text-dim font-semibold mt-0.5">
+                إدارة الأصناف، الجرد والدمج، سجل التقارير والـ PDF، والنسخ الاحتياطي والضبط
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="app-pill px-3 py-1.5 rounded-xl flex items-center gap-1.5 text-xs">
+              <i data-lucide="package" class="w-3.5 h-3.5 text-cyan-500"></i>
+              <span class="text-dim font-bold">الأصناف:</span>
+              <span id="headerItemsCount" class="font-black text-main">0</span>
+            </div>
+            <div class="app-pill px-3 py-1.5 rounded-xl flex items-center gap-1.5 text-xs">
+              <i data-lucide="clipboard-check" class="w-3.5 h-3.5 text-pink-500"></i>
+              <span class="text-dim font-bold">الجرد:</span>
+              <span id="headerAuditsCount" class="font-black text-main">0</span>
+            </div>
+            <button type="button" onclick="lockDashboardSession()" title="قفل الداشبورد"
+              class="app-pill px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-500 hover:border-amber-500 flex items-center gap-1.5 transition">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+              <span>قفل</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Dashboard Tabs Navigation -->
+        <nav class="grid grid-cols-2 lg:grid-cols-4 gap-2 p-1.5 rounded-2xl app-subcard">
+          <button type="button" id="tabBtn-items" onclick="switchTab('items')"
+            class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all duration-200 bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg">
+            <i data-lucide="package-plus" class="w-4 h-4 shrink-0"></i>
+            <span class="truncate">1. إدارة الأصناف</span>
+          </button>
+
+          <button type="button" id="tabBtn-audit" onclick="switchTab('audit')"
+            class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all duration-200 text-dim hover:text-main">
+            <i data-lucide="clipboard-list" class="w-4 h-4 shrink-0"></i>
+            <span class="truncate">2. إضافة ودمج الجرد</span>
+          </button>
+
+          <button type="button" id="tabBtn-history" onclick="switchTab('history')"
+            class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all duration-200 text-dim hover:text-main">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 shrink-0"></i>
+            <span class="truncate">3. سجل الجرد والتقارير</span>
+          </button>
+
+          <button type="button" id="tabBtn-backup" onclick="switchTab('backup')"
+            class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all duration-200 text-dim hover:text-main">
+            <i data-lucide="database-backup" class="w-4 h-4 shrink-0"></i>
+            <span class="truncate">4. النسخ الاحتياطي والضبط</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- =================================================================
+           DASHBOARD TAB 1: ITEMS MANAGEMENT (إدارة الأصناف)
+           ================================================================= -->
+      <section id="tab-items" class="tab-panel space-y-6 no-print">
+        <div class="app-card rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div class="flex items-center gap-2.5">
+              <div class="p-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-500">
+                <i data-lucide="plus-circle" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-main">إضافة صنف جديد للمخزون</h3>
+                <p class="text-xs text-dim">أدخل اسم الصنف وسعر البيع الأساسي ليظهر في الجرد وينعكس لحظياً لجميع الأجهزة</p>
+              </div>
+            </div>
+
+            <button type="button" onclick="loadSampleItems()"
+              class="app-pill px-4 py-2 rounded-xl text-xs font-extrabold text-cyan-500 hover:border-cyan-500 flex items-center justify-center gap-1.5 transition self-start sm:self-auto">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>إضافة أصناف مقترحة للكافيه</span>
+            </button>
+          </div>
+
+          <form id="addItemForm" class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
+            <div class="sm:col-span-6">
+              <label for="itemNameInput" class="block text-xs font-extrabold text-sub mb-1.5">اسم الصنف</label>
+              <input type="text" id="itemNameInput" required placeholder="مثال: كانز بيبسي / قهوة تركي / إندومي..."
+                class="app-input w-full rounded-xl px-4 py-3 text-sm font-bold" />
+            </div>
+
+            <div class="sm:col-span-3">
+              <label for="itemPriceInput" class="block text-xs font-extrabold text-sub mb-1.5">السعر الأساسي (ج.م)</label>
+              <input type="number" id="itemPriceInput" step="0.01" min="0" required placeholder="0.00"
+                class="app-input w-full rounded-xl px-4 py-3 text-sm font-bold" />
+            </div>
+
+            <div class="sm:col-span-3">
+              <button type="submit"
+                class="w-full py-3 px-5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-extrabold text-sm shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                <i data-lucide="plus" class="w-5 h-5"></i>
+                <span>إضافة الصنف</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="app-card rounded-2xl overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-[var(--border-main)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="list-ordered" class="w-5 h-5 text-cyan-500"></i>
+              <h3 class="font-extrabold text-main text-base sm:text-lg">قائمة الأصناف المسجلة</h3>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
+              <button type="button" onclick="exportBlankAuditSheetPDF()"
+                class="py-2 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 transition active:scale-[0.98] whitespace-nowrap">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                <span>تصدير PDF لورقة الجرد الفارغة</span>
+              </button>
+
+              <div class="relative w-full sm:w-60">
+                <i data-lucide="search" class="w-4 h-4 text-dim absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input type="text" id="itemsSearchInput" oninput="renderItemsTable()" placeholder="بحث عن صنف..."
+                  class="app-input w-full rounded-xl pr-10 pl-4 py-2 text-xs sm:text-sm font-semibold" />
+              </div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-right border-collapse min-w-[540px]">
+              <thead>
+                <tr class="app-table-head text-xs sm:text-sm">
+                  <th class="py-3.5 px-3 font-extrabold w-24 text-center">الترتيب</th>
+                  <th class="py-3.5 px-3 font-extrabold w-16 text-center">م</th>
+                  <th class="py-3.5 px-4 font-extrabold">اسم الصنف</th>
+                  <th class="py-3.5 px-4 font-extrabold w-36">السعر الأساسي</th>
+                  <th class="py-3.5 px-4 font-extrabold w-32 text-center">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="itemsTableBody" class="text-sm"></tbody>
+            </table>
+          </div>
+
+          <div id="itemsEmptyState" class="py-14 px-4 text-center">
+            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl app-subcard flex items-center justify-center text-dim">
+              <i data-lucide="package-open" class="w-8 h-8"></i>
+            </div>
+            <h4 class="text-base font-extrabold text-main">لا توجد أصناف مضافة حتى الآن</h4>
+            <p class="text-xs text-dim mt-1 max-w-sm mx-auto">ابدأ بإضافة أصناف الكافيه والبلايستيشن من النموذج بالأعلى أو اضغط على "إضافة أصناف مقترحة".</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           DASHBOARD TAB 2: NEW / MERGED AUDIT & PENDING AUDITS (إضافة ودمج الجرد)
+           ================================================================= -->
+      <section id="tab-audit" class="tab-panel hidden space-y-6 no-print">
+
+        <!-- Pending Audits Manager Card -->
+        <div id="dashboardPendingCard" class="app-card rounded-2xl p-5 sm:p-6 border border-amber-500/35 space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2.5">
+              <div class="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-500">
+                <i data-lucide="git-pull-request" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-main">الجرود المعلقة والدمج التلقائي</h3>
+                <p class="text-xs text-dim">يمكنك استكمال الجرد الفعلي أو جرد السيستم لأي تاريخ معلق ودمجه وترحيله فوراً</p>
+              </div>
+            </div>
+            <span id="dashboardPendingCountBadge" class="px-3 py-1 rounded-full bg-amber-500/15 text-amber-500 border border-amber-500/30 text-xs font-black">
+              0 جرد معلق
+            </span>
+          </div>
+
+          <div id="dashboardPendingList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Audit Controls Card -->
+        <div class="app-card rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3 flex-wrap">
+              <div>
+                <label for="auditDateInput" class="block text-xs font-extrabold text-sub mb-1.5 flex items-center gap-1.5">
+                  <i data-lucide="calendar" class="w-4 h-4 text-pink-500"></i>
+                  <span>تاريخ الجرد الأسبوعي</span>
+                </label>
+                <input type="date" id="auditDateInput" onchange="loadPendingIntoDashboardAuditIfExists()"
+                  class="app-input w-full sm:w-48 rounded-xl px-4 py-2.5 text-sm font-bold" />
+              </div>
+
+              <button type="button" onclick="startNewAudit()"
+                class="py-2.5 px-5 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-400 hover:to-purple-500 text-white font-extrabold text-sm shadow-lg shadow-pink-500/25 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                <span>بدء / تحميل جدول الجرد</span>
+              </button>
+
+              <button type="button" onclick="resetCurrentAuditQuantities()" title="تصفير أرقام الجرد الحالي"
+                class="app-pill py-2.5 px-4 rounded-xl text-amber-500 hover:border-amber-500 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                <span>تصفير الأرقام الحالية</span>
+              </button>
+            </div>
+
+            <!-- Status Filter Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-extrabold text-dim ml-1">فلتر العرض:</span>
+              <button type="button" id="auditFilter-all" onclick="setAuditFilter('all')"
+                class="audit-filter-btn px-3 py-2 rounded-xl text-xs font-extrabold bg-cyan-500 text-slate-950 transition">
+                الكل (<span id="countAuditAll">0</span>)
+              </button>
+              <button type="button" id="auditFilter-surplus" onclick="setAuditFilter('surplus')"
+                class="audit-filter-btn app-pill px-3 py-2 rounded-xl text-xs font-extrabold text-emerald-500 transition">
+                الزيادة + (<span id="countAuditSurplus">0</span>)
+              </button>
+              <button type="button" id="auditFilter-shortage" onclick="setAuditFilter('shortage')"
+                class="audit-filter-btn app-pill px-3 py-2 rounded-xl text-xs font-extrabold text-rose-500 transition">
+                الناقصة - (<span id="countAuditShortage">0</span>)
+              </button>
+              <button type="button" id="auditFilter-matched" onclick="setAuditFilter('matched')"
+                class="audit-filter-btn app-pill px-3 py-2 rounded-xl text-xs font-extrabold text-sky-500 transition">
+                المظبوطة 0 (<span id="countAuditMatched">0</span>)
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-4 border-t border-[var(--border-main)] flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="text-dim font-semibold">التاريخ النشط للجرد:</span>
+              <span id="activeAuditDateBadge" class="px-2.5 py-1 rounded-lg bg-pink-500/15 text-pink-500 font-extrabold border border-pink-500/30"></span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 font-extrabold">
+              <span id="auditSurplusBreakdown" class="text-emerald-500">زيادة: +0 قطعة (0.00 ج.م)</span>
+              <span class="text-dim">|</span>
+              <span id="auditShortageBreakdown" class="text-rose-500">عجز: 0 قطعة (0.00 ج.م)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Audit Working Table Card -->
+        <div class="app-card rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-right border-collapse min-w-[650px]">
+              <thead>
+                <tr class="app-table-head text-xs sm:text-sm">
+                  <th class="py-3.5 px-3 font-extrabold w-14 text-center">م</th>
+                  <th class="py-3.5 px-4 font-extrabold">اسم الصنف</th>
+                  <th class="py-3.5 px-3 font-extrabold w-28">السعر</th>
+                  <th class="py-3.5 px-3 font-extrabold w-32 text-center text-cyan-500">السيستم</th>
+                  <th class="py-3.5 px-3 font-extrabold w-32 text-center text-pink-500">الفعلي</th>
+                  <th class="py-3.5 px-3 font-extrabold w-28 text-center">الفرق (قطع)</th>
+                  <th class="py-3.5 px-4 font-extrabold w-36 text-center">الفرق (فلوس)</th>
+                </tr>
+              </thead>
+              <tbody id="auditTableBody" class="text-sm"></tbody>
+              <tfoot class="app-table-foot font-extrabold text-sm">
+                <tr>
+                  <td colspan="3" class="py-4 px-4 text-main font-black">
+                    الإجمالي الكلي للجرد:
+                  </td>
+                  <td id="auditTotalSystemCell" class="py-4 px-3 text-center text-cyan-500 font-black">0</td>
+                  <td id="auditTotalActualCell" class="py-4 px-3 text-center text-pink-500 font-black">0</td>
+                  <td id="auditTotalQtyCell" class="py-4 px-3 text-center font-black text-base">0</td>
+                  <td id="auditTotalMoneyCell" class="py-4 px-4 text-center font-black text-base">0.00 ج.م</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div id="auditEmptyState" class="hidden py-12 px-4 text-center">
+            <p class="text-sm font-bold text-dim">لا توجد أصناف مطابقة للفلتر المحدد حالياً.</p>
+          </div>
+
+          <div class="p-4 sm:p-5 border-t border-[var(--border-main)] flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-xs text-dim font-semibold">
+              عند الضغط على "حفظ وترحيل الجرد" سيتم ترحيله إلى سجل الجرد والتقارير ومزامنته لحظياً مع Firebase.
+            </p>
+            <button type="button" onclick="saveCurrentAudit()"
+              class="w-full sm:w-auto py-3 px-7 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+              <i data-lucide="save" class="w-5 h-5"></i>
+              <span>حفظ وترحيل الجرد</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           DASHBOARD TAB 3: AUDIT HISTORY & PDF EXPORT (سجل الجرد والتقارير)
+           ================================================================= -->
+      <section id="tab-history" class="tab-panel hidden space-y-6">
+        <div id="historyReportPrintArea" class="space-y-6">
+
+          <!-- Print-Only Formal Header -->
+          <div class="hidden print-only mb-6 border-b-2 border-slate-800 pb-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h1 class="text-2xl font-black text-slate-900">
+                  <span class="headerBrandNameText">جليتش</span> — <span class="headerBrandSubtitleText">بلايستيشن وكافيه</span>
+                </h1>
+                <p class="text-sm font-bold text-slate-700 mt-0.5">تقرير الجرد للمخزون والفروقات المالية</p>
+              </div>
+              <div class="text-left text-xs text-slate-700 space-y-1">
+                <p><strong>تاريخ استخراج التقرير:</strong> <span id="printGeneratedDate"></span></p>
+                <p><strong>فلتر التاريخ:</strong> <span id="printFilterDateLabel">الكل</span></p>
+                <p><strong>فلتر الحالة:</strong> <span id="printFilterStatusLabel">جميع الأصناف</span></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- History Filters & Actions (No-Print) -->
+          <div class="app-card rounded-2xl p-5 sm:p-6 no-print">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
+                <div>
+                  <label for="historyDateFilter" class="block text-xs font-extrabold text-sub mb-1.5 flex items-center gap-1.5">
+                    <i data-lucide="calendar-search" class="w-4 h-4 text-cyan-500"></i>
+                    <span>فلتر حسب تاريخ الجرد</span>
+                  </label>
+                  <select id="historyDateFilter" onchange="renderHistoryTable()"
+                    class="app-input w-full rounded-xl px-4 py-2.5 text-sm font-bold">
+                    <option value="all">جميع التواريخ المحفوظة</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="historyStatusFilter" class="block text-xs font-extrabold text-sub mb-1.5 flex items-center gap-1.5">
+                    <i data-lucide="filter" class="w-4 h-4 text-pink-500"></i>
+                    <span>فلتر حالة الأصناف</span>
+                  </label>
+                  <select id="historyStatusFilter" onchange="renderHistoryTable()"
+                    class="app-input w-full rounded-xl px-4 py-2.5 text-sm font-bold">
+                    <option value="all">جميع الأصناف (الكل)</option>
+                    <option value="surplus">الأصناف الزيادة (+)</option>
+                    <option value="shortage">الأصناف الناقصة (-)</option>
+                    <option value="matched">الأصناف المظبوطة (0)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" id="editAuditBtn" onclick="openEditAuditModal()"
+                  title="تعديل بيانات الجرد المحفوظ لتصحيح أي خطأ"
+                  class="py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-extrabold text-sm shadow-md shadow-amber-500/20 flex items-center gap-2 transition active:scale-[0.98]">
+                  <i data-lucide="edit" class="w-4 h-4"></i>
+                  <span>تعديل الجرد</span>
+                </button>
+
+                <button type="button" id="deleteBatchBtn" onclick="confirmDeleteAuditBatch()"
+                  class="hidden py-2.5 px-4 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 border border-rose-500/30 font-extrabold text-sm flex items-center gap-2 transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  <span>حذف جرد هذا التاريخ</span>
+                </button>
+
+                <button type="button" onclick="exportReportToPDF()"
+                  class="w-full sm:w-auto py-3 px-6 rounded-xl bg-gradient-to-r from-rose-500 via-pink-600 to-purple-600 hover:from-rose-400 hover:to-purple-500 text-white font-extrabold text-sm shadow-lg shadow-pink-500/25 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                  <i data-lucide="file-down" class="w-5 h-5"></i>
+                  <span>تصدير التقرير بصيغة PDF</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Summary Stat Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="app-card rounded-2xl p-4">
+              <p class="text-xs text-dim font-bold">عدد السجلات المعروضة</p>
+              <p id="historyStatCount" class="text-xl sm:text-2xl font-black text-main mt-1">0 صنف</p>
+            </div>
+            <div class="app-card rounded-2xl p-4 border-emerald-500/30">
+              <p class="text-xs text-emerald-500 font-bold">إجمالي الزيادات (+)</p>
+              <p id="historyStatSurplus" class="text-xl sm:text-2xl font-black text-emerald-500 mt-1">+0.00 ج.م</p>
+            </div>
+            <div class="app-card rounded-2xl p-4 border-rose-500/30">
+              <p class="text-xs text-rose-500 font-bold">إجمالي العجوزات (-)</p>
+              <p id="historyStatShortage" class="text-xl sm:text-2xl font-black text-rose-500 mt-1">0.00 ج.م</p>
+            </div>
+            <div class="app-card rounded-2xl p-4">
+              <p class="text-xs text-dim font-bold">صافي فرق الفلوس والقطع</p>
+              <p id="historyStatMoneyDiff" class="text-xl sm:text-2xl font-black text-pink-500 mt-1">0.00 ج.م</p>
+              <p id="historyStatQtyDiff" class="text-xs font-bold text-dim mt-0.5">0 قطعة</p>
+            </div>
+          </div>
+
+          <!-- History Records Table -->
+          <div class="app-card rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-right border-collapse min-w-[700px]">
+                <thead>
+                  <tr class="app-table-head text-xs sm:text-sm">
+                    <th class="py-3.5 px-3 font-extrabold w-12 text-center">م</th>
+                    <th class="py-3.5 px-3 font-extrabold w-28">التاريخ</th>
+                    <th class="py-3.5 px-4 font-extrabold">اسم الصنف</th>
+                    <th class="py-3.5 px-3 font-extrabold w-24">السعر</th>
+                    <th class="py-3.5 px-3 font-extrabold w-24 text-center">السيستم</th>
+                    <th class="py-3.5 px-3 font-extrabold w-24 text-center">الفعلي</th>
+                    <th class="py-3.5 px-3 font-extrabold w-28 text-center">الفرق (عدد)</th>
+                    <th class="py-3.5 px-4 font-extrabold w-32 text-center">الفرق (فلوس)</th>
+                    <th class="py-3.5 px-2 font-extrabold w-16 text-center no-print">تعديل</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTableBody" class="text-sm"></tbody>
+                <tfoot class="app-table-foot font-extrabold">
+                  <tr>
+                    <td colspan="6" class="py-4 px-4 text-main font-black text-sm sm:text-base">
+                      إجمالي الفروقات للتقرير المعروض:
+                    </td>
+                    <td id="historyFooterQty" class="py-4 px-3 text-center font-black text-base text-main">0</td>
+                    <td id="historyFooterMoney" class="py-4 px-4 text-center font-black text-base text-main">0.00 ج.م</td>
+                    <td class="py-4 px-2 no-print"></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <div id="historyEmptyState" class="py-14 px-4 text-center no-print">
+              <div class="w-16 h-16 mx-auto mb-3 rounded-2xl app-subcard flex items-center justify-center text-dim">
+                <i data-lucide="folder-open" class="w-8 h-8"></i>
+              </div>
+              <h4 class="text-base font-extrabold text-main">لا توجد سجلات جرد مطابقة</h4>
+              <p class="text-xs text-dim mt-1 max-w-sm mx-auto">قم بإجراء جرد ودمج الفعلي مع السيستم ليظهر التقرير الكامل هنا.</p>
+            </div>
+          </div>
+
+          <div class="hidden print-only mt-10 pt-6 border-t border-slate-400 flex justify-between text-xs font-extrabold text-slate-800">
+            <div>توقيع مسؤول المخزن / الكاشير: ..............................</div>
+            <div>اعتماد إدارة <span class="headerBrandNameText">جليتش</span>: ..............................</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           DASHBOARD TAB 4: BRAND, PASSWORDS, BACKUP & RESET (النسخ الاحتياطي والضبط)
+           ================================================================= -->
+      <section id="tab-backup" class="tab-panel hidden space-y-6 no-print">
+
+        <!-- NEW: Brand Identity & Security Passwords Card -->
+        <div class="app-card rounded-2xl p-5 sm:p-6 border-2 border-cyan-500/30 space-y-5">
+          <div class="flex items-center gap-3">
+            <div class="p-2.5 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-500">
+              <i data-lucide="sliders-horizontal" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h3 class="text-lg sm:text-xl font-black text-main">إعدادات البراند والأرقام السرية</h3>
+              <p class="text-xs sm:text-sm text-dim">تعديل اسم البراند، العنوان الفرعي، صورة البراند، وباسورد جرد السيستم والداشبورد مع المزامنة اللحظية</p>
+            </div>
+          </div>
+
+          <form id="brandAndSecurityForm" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Brand Main Name -->
+              <div>
+                <label for="settingBrandName" class="block text-xs font-extrabold text-sub mb-1.5">اسم البراند الرئيسي</label>
+                <input type="text" id="settingBrandName" required placeholder="مثال: جليتش"
+                  class="app-input w-full rounded-xl px-4 py-2.5 text-sm font-bold" />
+              </div>
+
+              <!-- Brand Subtitle -->
+              <div>
+                <label for="settingBrandSubtitle" class="block text-xs font-extrabold text-sub mb-1.5">العنوان الفرعي (بخط أصغر تحت الاسم)</label>
+                <input type="text" id="settingBrandSubtitle" required placeholder="مثال: بلايستيشن وكافيه"
+                  class="app-input w-full rounded-xl px-4 py-2.5 text-sm font-bold" />
+              </div>
+            </div>
+
+            <!-- Brand Image URL -->
+            <div>
+              <label for="settingBrandImageUrl" class="block text-xs font-extrabold text-sub mb-1.5">لينك صورة البراند (URL)</label>
+              <input type="url" id="settingBrandImageUrl" placeholder="https://example.com/logo.png"
+                class="app-input w-full rounded-xl px-4 py-2.5 text-sm font-bold" dir="ltr" />
+              <p class="text-[11px] text-dim mt-1">اتركه فارغاً أو ضع رابط صورة مباشر؛ وفي حال عدم توفر الصورة يظهر شعار أيقوني تلقائي بدون أخطاء.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+              <!-- System Audit Password -->
+              <div>
+                <label for="settingSystemPassword" class="block text-xs font-extrabold text-cyan-500 mb-1.5 flex items-center gap-1.5">
+                  <i data-lucide="key-round" class="w-4 h-4"></i>
+                  <span>باسورد تسجيل جرد السيستم</span>
+                </label>
+                <input type="text" id="settingSystemPassword" required placeholder="مثال: 1234"
+                  class="app-input w-full rounded-xl px-4 py-2.5 text-sm font-extrabold" />
+              </div>
+
+              <!-- Dashboard Password -->
+              <div>
+                <label for="settingDashboardPassword" class="block text-xs font-extrabold text-purple-500 mb-1.5 flex items-center gap-1.5">
+                  <i data-lucide="shield-check" class="w-4 h-4"></i>
+                  <span>باسورد الدخول للداشبورد</span>
+                </label>
+                <input type="text" id="settingDashboardPassword" required placeholder="مثال: 0000"
+                  class="app-input w-full rounded-xl px-4 py-2.5 text-sm font-extrabold" />
+              </div>
+            </div>
+
+            <div class="flex justify-end pt-2">
+              <button type="submit"
+                class="w-full sm:w-auto py-3 px-6 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white font-extrabold text-sm shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                <span>حفظ ومزامنة الإعدادات</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Storage Overview Banner -->
+        <div class="app-card rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="p-3 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-500">
+              <i data-lucide="hard-drive" class="w-7 h-7"></i>
+            </div>
+            <div>
+              <h3 class="text-lg font-extrabold text-main">مركز النسخ الاحتياطي وإدارة البيانات</h3>
+              <p class="text-xs sm:text-sm text-dim mt-0.5">مزامنة فورية مع Firebase Realtime Database + دعم العمل بدون إنترنت عبر localStorage</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="app-subcard px-4 py-2.5 rounded-xl text-center">
+              <span class="block text-[11px] text-dim font-bold">الأصناف المحفوظة</span>
+              <span id="backupItemsCount" class="text-lg font-black text-cyan-500">0</span>
+            </div>
+            <div class="app-subcard px-4 py-2.5 rounded-xl text-center">
+              <span class="block text-[11px] text-dim font-bold">سجلات الجرد</span>
+              <span id="backupAuditsCount" class="text-lg font-black text-purple-500">0</span>
+            </div>
+            <div class="app-subcard px-4 py-2.5 rounded-xl text-center">
+              <span class="block text-[11px] text-dim font-bold">حجم البيانات</span>
+              <span id="backupStorageSize" class="text-lg font-black text-emerald-500">0 KB</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export & Restore Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- 1. Export Backup Card -->
+          <div class="app-card rounded-2xl p-6 flex flex-col justify-between space-y-6">
+            <div class="space-y-3">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-500 text-xs font-extrabold">
+                <i data-lucide="download-cloud" class="w-4 h-4"></i>
+                <span>تصدير نسخة احتياطية محلية</span>
+              </div>
+              <h3 class="text-xl font-extrabold text-main">حفظ نسخة احتياطية على الجهاز (JSON)</h3>
+              <p class="text-sm text-sub leading-relaxed">
+                سيتم تنزيل ملف نسخة احتياطية كاملة يشمل <strong class="text-main">جميع الأصناف وأسعارها وترتيبها</strong> بالإضافة إلى <strong class="text-main">كافة سجلات الجرد السابقة</strong>.
+              </p>
+              <div class="app-subcard p-3.5 rounded-xl text-xs flex items-center gap-2.5">
+                <i data-lucide="file-json" class="w-5 h-5 text-cyan-500 shrink-0"></i>
+                <span dir="ltr" class="font-mono text-cyan-500 font-bold truncate">Glitch_Cafe_Backup_YYYY-MM-DD.json</span>
+              </div>
+            </div>
+
+            <button type="button" onclick="exportBackupJSON()"
+              class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-extrabold text-sm shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2.5 transition active:scale-[0.98]">
+              <i data-lucide="download" class="w-5 h-5"></i>
+              <span>تنزيل النسخة الاحتياطية الآن</span>
+            </button>
+          </div>
+
+          <!-- 2. Restore Backup Card -->
+          <div class="app-card rounded-2xl p-6 flex flex-col justify-between space-y-6">
+            <div class="space-y-3">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-500 text-xs font-extrabold">
+                <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                <span>استعادة البيانات من ملف</span>
+              </div>
+              <h3 class="text-xl font-extrabold text-main">استعادة نسخة احتياطية سابقة</h3>
+              <p class="text-sm text-sub leading-relaxed">
+                اختر ملف النسخة الاحتياطية (<code class="text-purple-500 font-bold">.json</code>) المحفوظ مسبقاً على جهازك لفحص محتوياته واسترجاع كافة الأصناف وسجلات الجرد فوراً ومزامنتها مع Firebase.
+              </p>
+
+              <label for="backupFileInput"
+                class="app-subcard mt-2 flex flex-col items-center justify-center p-5 border-2 border-dashed border-[var(--border-input)] hover:border-purple-500 rounded-2xl cursor-pointer transition group">
+                <i data-lucide="folder-up" class="w-8 h-8 text-dim group-hover:text-purple-500 mb-2 transition"></i>
+                <span id="selectedBackupFileName" class="text-sm font-extrabold text-sub group-hover:text-main text-center">
+                  اضغط لاختيار ملف النسخة الاحتياطية (.json)
+                </span>
+                <span class="text-xs text-dim mt-1">سيتم فحص الملف وعرض ملخصه قبل الاستعادة</span>
+                <input type="file" id="backupFileInput" accept=".json,application/json" onchange="handleBackupFileSelect(event)" class="hidden" />
+              </label>
+
+              <div id="backupPreviewBox" class="hidden p-4 rounded-xl bg-purple-500/10 border border-purple-500/30 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-purple-500 flex items-center gap-1.5">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+                    <span>ملف نسخة احتياطية صالح!</span>
+                  </span>
+                  <span id="backupPreviewDate" class="text-[11px] text-dim font-bold"></span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
+                  <div class="app-subcard p-2 rounded-lg">
+                    <span class="text-dim">الأصناف بالملف: </span>
+                    <strong id="backupPreviewItems" class="text-cyan-500">0</strong>
+                  </div>
+                  <div class="app-subcard p-2 rounded-lg">
+                    <span class="text-dim">سجلات الجرد: </span>
+                    <strong id="backupPreviewAudits" class="text-pink-500">0</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" id="confirmRestoreBtn" onclick="confirmRestoreBackup()" disabled
+              class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 disabled:opacity-40 disabled:pointer-events-none text-white font-extrabold text-sm shadow-lg shadow-purple-500/25 flex items-center justify-center gap-2.5 transition active:scale-[0.98]">
+              <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+              <span>تأكيد استعادة النسخة الاحتياطية</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Danger Zone: Factory Reset -->
+        <div class="app-card border-2 border-rose-500/40 rounded-2xl p-6">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="space-y-2 max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-500 text-xs font-extrabold">
+                <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                <span>منطقة الخطر — إعادة ضبط المصنع</span>
+              </div>
+              <h3 class="text-xl font-black text-main">مسح البرنامج كاملاً وحذف جميع البيانات</h3>
+              <p class="text-sm text-sub leading-relaxed">
+                سيؤدي هذا الإجراء إلى <strong class="text-rose-500">الحذف النهائي والدائم</strong> لكافة الأصناف المسجلة، والجرود المعلقة، وجميع سجلات الجرد السابقة من ذاكرة المتصفح ومن قاعدة بيانات Firebase.
+              </p>
+            </div>
+
+            <div class="shrink-0">
+              <button type="button" onclick="initiateFactoryReset()"
+                class="w-full lg:w-auto py-3.5 px-7 rounded-xl bg-gradient-to-r from-rose-600 to-red-700 hover:from-rose-500 hover:to-red-600 text-white font-extrabold text-sm shadow-lg shadow-rose-600/30 flex items-center justify-center gap-2.5 transition active:scale-[0.98]">
+                <i data-lucide="trash-2" class="w-5 h-5"></i>
+                <span>مسح البرنامج كاملاً</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </section>
 
     <!-- ===================================================================
@@ -681,7 +1450,9 @@
     <section id="blankAuditSheetPrint" class="hidden print-only">
       <div class="mb-5 border-b-2 border-slate-800 pb-3.5 flex items-start justify-between gap-4">
         <div>
-          <h1 class="text-2xl font-black text-slate-900">جليتش بلايستيشن & كافيه</h1>
+          <h1 class="text-2xl font-black text-slate-900">
+            <span class="headerBrandNameText">جليتش</span> — <span class="headerBrandSubtitleText">بلايستيشن وكافيه</span>
+          </h1>
           <p class="text-sm font-bold text-slate-700 mt-0.5">ورقة جرد ميداني (أصناف ومربعات جرد فارغة)</p>
         </div>
         <div class="text-left text-xs text-slate-800 space-y-1">
@@ -698,9 +1469,7 @@
             <th style="width: 150px; text-align: center;">الجرد الفعلي</th>
           </tr>
         </thead>
-        <tbody id="blankAuditSheetBody">
-          <!-- Populated dynamically when exporting -->
-        </tbody>
+        <tbody id="blankAuditSheetBody"></tbody>
       </table>
 
       <div class="mt-8 pt-4 border-t border-slate-400 space-y-4 text-xs text-slate-800">
@@ -715,421 +1484,14 @@
       </div>
     </section>
 
-    <!-- ===================================================================
-         TAB 2: NEW INVENTORY AUDIT (إضافة جرد جديد)
-         =================================================================== -->
-    <section id="tab-audit" class="tab-panel hidden space-y-6 no-print">
-      
-      <!-- Audit Controls Card -->
-      <div class="app-card rounded-2xl p-5 sm:p-6">
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-          
-          <!-- Date & Load / Reset Buttons -->
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3 flex-wrap">
-            <div>
-              <label for="auditDateInput" class="block text-xs font-extrabold text-sub mb-1.5 flex items-center gap-1.5">
-                <i data-lucide="calendar" class="w-4 h-4 text-pink-500"></i>
-                <span>تاريخ الجرد الأسبوعي</span>
-              </label>
-              <input type="date" id="auditDateInput"
-                class="app-input w-full sm:w-48 rounded-xl px-4 py-2.5 text-sm font-bold" />
-            </div>
-
-            <button type="button" onclick="startNewAudit()"
-              class="py-2.5 px-5 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-400 hover:to-purple-500 text-white font-extrabold text-sm shadow-lg shadow-pink-500/25 flex items-center justify-center gap-2 transition active:scale-[0.98]">
-              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-              <span>بدء / تحميل جدول الجرد</span>
-            </button>
-
-            <!-- Quick Mistake-Fix Button for Current Live Audit -->
-            <button type="button" onclick="resetCurrentAuditQuantities()" title="تصفير أرقام الجرد الحالي لإعادة الإدخال بدون خطأ"
-              class="app-pill py-2.5 px-4 rounded-xl text-amber-500 hover:border-amber-500 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
-              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-              <span>تصفير الأرقام الحالية</span>
-            </button>
-          </div>
-
-          <!-- Status Filter Buttons -->
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-extrabold text-dim ml-1">فلتر العرض:</span>
-            <button type="button" id="auditFilter-all" onclick="setAuditFilter('all')"
-              class="audit-filter-btn px-3 py-2 rounded-xl text-xs font-extrabold bg-cyan-500 text-slate-950 transition">
-              جميع الأصناف (<span id="countAuditAll">0</span>)
-            </button>
-            <button type="button" id="auditFilter-surplus" onclick="setAuditFilter('surplus')"
-              class="audit-filter-btn app-pill px-3 py-2 rounded-xl text-xs font-extrabold text-emerald-500 transition">
-              الزيادة + (<span id="countAuditSurplus">0</span>)
-            </button>
-            <button type="button" id="auditFilter-shortage" onclick="setAuditFilter('shortage')"
-              class="audit-filter-btn app-pill px-3 py-2 rounded-xl text-xs font-extrabold text-rose-500 transition">
-              الناقصة - (<span id="countAuditShortage">0</span>)
-            </button>
-            <button type="button" id="auditFilter-matched" onclick="setAuditFilter('matched')"
-              class="audit-filter-btn app-pill px-3 py-2 rounded-xl text-xs font-extrabold text-sky-500 transition">
-              المظبوطة 0 (<span id="countAuditMatched">0</span>)
-            </button>
-          </div>
-        </div>
-
-        <!-- Active Audit Info & Breakdown Bar -->
-        <div class="mt-4 pt-4 border-t border-[var(--border-main)] flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div class="flex items-center gap-2">
-            <span class="text-dim font-semibold">التاريخ النشط للجرد:</span>
-            <span id="activeAuditDateBadge" class="px-2.5 py-1 rounded-lg bg-pink-500/15 text-pink-500 font-extrabold border border-pink-500/30"></span>
-          </div>
-          <div class="flex flex-wrap items-center gap-3 font-extrabold">
-            <span id="auditSurplusBreakdown" class="text-emerald-500">زيادة: +0 قطعة (0.00 ج.م)</span>
-            <span class="text-dim">|</span>
-            <span id="auditShortageBreakdown" class="text-rose-500">عجز: 0 قطعة (0.00 ج.م)</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Audit Working Table Card -->
-      <div class="app-card rounded-2xl overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-right border-collapse">
-            <thead>
-              <tr class="app-table-head text-xs sm:text-sm">
-                <th class="py-3.5 px-3 font-extrabold w-14 text-center">م</th>
-                <th class="py-3.5 px-4 font-extrabold">اسم الصنف</th>
-                <th class="py-3.5 px-3 font-extrabold w-28">السعر</th>
-                <th class="py-3.5 px-3 font-extrabold w-32 text-center text-cyan-500">السيستم</th>
-                <th class="py-3.5 px-3 font-extrabold w-32 text-center text-pink-500">الفعلي</th>
-                <th class="py-3.5 px-3 font-extrabold w-28 text-center">الفرق (قطع)</th>
-                <th class="py-3.5 px-4 font-extrabold w-36 text-center">الفرق (فلوس)</th>
-              </tr>
-            </thead>
-            <tbody id="auditTableBody" class="text-sm">
-              <!-- Populated by JS -->
-            </tbody>
-            <tfoot class="app-table-foot font-extrabold text-sm">
-              <tr>
-                <td colspan="3" class="py-4 px-4 text-main font-black">
-                  الإجمالي الكلي للجرد:
-                </td>
-                <td id="auditTotalSystemCell" class="py-4 px-3 text-center text-cyan-500 font-black">0</td>
-                <td id="auditTotalActualCell" class="py-4 px-3 text-center text-pink-500 font-black">0</td>
-                <td id="auditTotalQtyCell" class="py-4 px-3 text-center font-black text-base">0</td>
-                <td id="auditTotalMoneyCell" class="py-4 px-4 text-center font-black text-base">0.00 ج.م</td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-
-        <!-- Empty State for Filtered Audit -->
-        <div id="auditEmptyState" class="hidden py-12 px-4 text-center">
-          <p class="text-sm font-bold text-dim">لا توجد أصناف مطابقة للفلتر المحدد حالياً.</p>
-        </div>
-
-        <!-- Save Audit Footer Action -->
-        <div class="p-4 sm:p-5 border-t border-[var(--border-main)] flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p class="text-xs text-dim font-semibold">
-            عند الضغط على "حفظ وترحيل الجرد" سيتم رفعه للفايربيز وتحديث سجل الجرد والتقارير لحظياً عند جميع المستخدمين.
-          </p>
-          <button type="button" onclick="saveCurrentAudit()"
-            class="w-full sm:w-auto py-3 px-7 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transition active:scale-[0.98]">
-            <i data-lucide="save" class="w-5 h-5"></i>
-            <span>حفظ وترحيل الجرد</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         TAB 3: AUDIT HISTORY & PDF EXPORT (سجل الجرد والتقارير)
-         =================================================================== -->
-    <section id="tab-history" class="tab-panel hidden space-y-6">
-      <div id="historyReportPrintArea" class="space-y-6">
-      
-      <!-- Print-Only Formal Header (Appears ONLY when exporting PDF / Printing) -->
-      <div class="hidden print-only mb-6 border-b-2 border-slate-800 pb-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <h1 class="text-2xl font-black text-slate-900">جليتش بلايستيشن & كافيه</h1>
-            <p class="text-sm font-bold text-slate-700 mt-0.5">تقرير الجرد الأسبوعي للمخزون والفروقات المالية</p>
-          </div>
-          <div class="text-left text-xs text-slate-700 space-y-1">
-            <p><strong>تاريخ استخراج التقرير:</strong> <span id="printGeneratedDate"></span></p>
-            <p><strong>فلتر التاريخ:</strong> <span id="printFilterDateLabel">الكل</span></p>
-            <p><strong>فلتر الحالة:</strong> <span id="printFilterStatusLabel">جميع الأصناف</span></p>
-          </div>
-        </div>
-      </div>
-
-      <!-- History Filters, Edit Audit & Export PDF Controls (Hidden in Print) -->
-      <div class="app-card rounded-2xl p-5 sm:p-6 no-print">
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
-            <!-- Date Filter -->
-            <div>
-              <label for="historyDateFilter" class="block text-xs font-extrabold text-sub mb-1.5 flex items-center gap-1.5">
-                <i data-lucide="calendar-search" class="w-4 h-4 text-cyan-500"></i>
-                <span>فلتر حسب تاريخ الجرد</span>
-              </label>
-              <select id="historyDateFilter" onchange="renderHistoryTable()"
-                class="app-input w-full rounded-xl px-4 py-2.5 text-sm font-bold">
-                <option value="all">جميع التواريخ المحفوظة</option>
-              </select>
-            </div>
-
-            <!-- Status Filter -->
-            <div>
-              <label for="historyStatusFilter" class="block text-xs font-extrabold text-sub mb-1.5 flex items-center gap-1.5">
-                <i data-lucide="filter" class="w-4 h-4 text-pink-500"></i>
-                <span>فلتر حالة الأصناف</span>
-              </label>
-              <select id="historyStatusFilter" onchange="renderHistoryTable()"
-                class="app-input w-full rounded-xl px-4 py-2.5 text-sm font-bold">
-                <option value="all">جميع الأصناف (الكل)</option>
-                <option value="surplus">الأصناف الزيادة (+)</option>
-                <option value="shortage">الأصناف الناقصة (-)</option>
-                <option value="matched">الأصناف المظبوطة (0)</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Edit Audit, Delete Date Batch & Export PDF Buttons -->
-          <div class="flex flex-wrap items-center gap-2.5">
-            <!-- Dedicated Edit Audit Button -->
-            <button type="button" id="editAuditBtn" onclick="openEditAuditModal()"
-              title="تعديل بيانات الجرد المحفوظ لتصحيح أي خطأ"
-              class="py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-extrabold text-sm shadow-md shadow-amber-500/20 flex items-center gap-2 transition active:scale-[0.98]">
-              <i data-lucide="edit" class="w-4 h-4"></i>
-              <span>تعديل الجرد</span>
-            </button>
-
-            <button type="button" id="deleteBatchBtn" onclick="confirmDeleteAuditBatch()"
-              class="hidden py-2.5 px-4 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 border border-rose-500/30 font-extrabold text-sm flex items-center gap-2 transition">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-              <span>حذف جرد هذا التاريخ</span>
-            </button>
-
-            <button type="button" onclick="exportReportToPDF()"
-              class="w-full sm:w-auto py-3 px-6 rounded-xl bg-gradient-to-r from-rose-500 via-pink-600 to-purple-600 hover:from-rose-400 hover:to-purple-500 text-white font-extrabold text-sm shadow-lg shadow-pink-500/25 flex items-center justify-center gap-2 transition active:scale-[0.98]">
-              <i data-lucide="file-down" class="w-5 h-5"></i>
-              <span>تصدير التقرير بصيغة PDF</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Summary Stat Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="app-card rounded-2xl p-4">
-          <p class="text-xs text-dim font-bold">عدد السجلات المعروضة</p>
-          <p id="historyStatCount" class="text-xl sm:text-2xl font-black text-main mt-1">0 صنف</p>
-        </div>
-        <div class="app-card rounded-2xl p-4 border-emerald-500/30">
-          <p class="text-xs text-emerald-500 font-bold">إجمالي الزيادات (+)</p>
-          <p id="historyStatSurplus" class="text-xl sm:text-2xl font-black text-emerald-500 mt-1">+0.00 ج.م</p>
-        </div>
-        <div class="app-card rounded-2xl p-4 border-rose-500/30">
-          <p class="text-xs text-rose-500 font-bold">إجمالي العجوزات (-)</p>
-          <p id="historyStatShortage" class="text-xl sm:text-2xl font-black text-rose-500 mt-1">0.00 ج.م</p>
-        </div>
-        <div class="app-card rounded-2xl p-4">
-          <p class="text-xs text-dim font-bold">صافي فرق الفلوس والقطع</p>
-          <p id="historyStatMoneyDiff" class="text-xl sm:text-2xl font-black text-pink-500 mt-1">0.00 ج.م</p>
-          <p id="historyStatQtyDiff" class="text-xs font-bold text-dim mt-0.5">0 قطعة</p>
-        </div>
-      </div>
-
-      <!-- History Records Table -->
-      <div class="app-card rounded-2xl overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-right border-collapse">
-            <thead>
-              <tr class="app-table-head text-xs sm:text-sm">
-                <th class="py-3.5 px-3 font-extrabold w-12 text-center">م</th>
-                <th class="py-3.5 px-3 font-extrabold w-28">التاريخ</th>
-                <th class="py-3.5 px-4 font-extrabold">اسم الصنف</th>
-                <th class="py-3.5 px-3 font-extrabold w-24">السعر</th>
-                <th class="py-3.5 px-3 font-extrabold w-24 text-center">السيستم</th>
-                <th class="py-3.5 px-3 font-extrabold w-24 text-center">الفعلي</th>
-                <th class="py-3.5 px-3 font-extrabold w-28 text-center">الفرق (عدد)</th>
-                <th class="py-3.5 px-4 font-extrabold w-32 text-center">الفرق (فلوس)</th>
-                <th class="py-3.5 px-2 font-extrabold w-16 text-center no-print">تعديل</th>
-              </tr>
-            </thead>
-            <tbody id="historyTableBody" class="text-sm">
-              <!-- Populated by JS -->
-            </tbody>
-            <tfoot class="app-table-foot font-extrabold">
-              <tr>
-                <td colspan="6" class="py-4 px-4 text-main font-black text-sm sm:text-base">
-                  إجمالي الفروقات للتقرير المعروض:
-                </td>
-                <td id="historyFooterQty" class="py-4 px-3 text-center font-black text-base text-main">0</td>
-                <td id="historyFooterMoney" class="py-4 px-4 text-center font-black text-base text-main">0.00 ج.م</td>
-                <td class="py-4 px-2 no-print"></td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-
-        <!-- Empty State -->
-        <div id="historyEmptyState" class="py-14 px-4 text-center no-print">
-          <div class="w-16 h-16 mx-auto mb-3 rounded-2xl app-subcard flex items-center justify-center text-dim">
-            <i data-lucide="folder-open" class="w-8 h-8"></i>
-          </div>
-          <h4 class="text-base font-extrabold text-main">لا توجد سجلات جرد مطابقة</h4>
-          <p class="text-xs text-dim mt-1 max-w-sm mx-auto">قم بإجراء جرد أسبوعي من التبويب الثاني واضغط على "حفظ وترحيل الجرد" ليظهر هنا.</p>
-        </div>
-      </div>
-
-      <!-- Print Footer Signatures -->
-      <div class="hidden print-only mt-10 pt-6 border-t border-slate-400 flex justify-between text-xs font-extrabold text-slate-800">
-        <div>توقيع مسؤول المخزن / الكاشير: ..............................</div>
-        <div>اعتماد إدارة جليتش بلايستيشن & كافيه: ..............................</div>
-      </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         TAB 4: BACKUP, RESTORE & FACTORY RESET (النسخ الاحتياطي والضبط)
-         =================================================================== -->
-    <section id="tab-backup" class="tab-panel hidden space-y-6 no-print">
-
-      <!-- Storage Overview Banner -->
-      <div class="app-card rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-          <div class="p-3 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-500">
-            <i data-lucide="hard-drive" class="w-7 h-7"></i>
-          </div>
-          <div>
-            <h2 class="text-lg sm:text-xl font-extrabold text-main">مركز النسخ الاحتياطي وإدارة البيانات</h2>
-            <p class="text-xs sm:text-sm text-dim mt-0.5">مزامنة فورية مع Firebase Realtime Database + دعم العمل بدون إنترنت عبر localStorage</p>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3">
-          <div class="app-subcard px-4 py-2.5 rounded-xl text-center">
-            <span class="block text-[11px] text-dim font-bold">الأصناف المحفوظة</span>
-            <span id="backupItemsCount" class="text-lg font-black text-cyan-500">0</span>
-          </div>
-          <div class="app-subcard px-4 py-2.5 rounded-xl text-center">
-            <span class="block text-[11px] text-dim font-bold">سجلات الجرد</span>
-            <span id="backupAuditsCount" class="text-lg font-black text-purple-500">0</span>
-          </div>
-          <div class="app-subcard px-4 py-2.5 rounded-xl text-center">
-            <span class="block text-[11px] text-dim font-bold">حجم البيانات</span>
-            <span id="backupStorageSize" class="text-lg font-black text-emerald-500">0 KB</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Export & Restore Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        
-        <!-- 1. Export Backup Card -->
-        <div class="app-card rounded-2xl p-6 flex flex-col justify-between space-y-6">
-          <div class="space-y-3">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-500 text-xs font-extrabold">
-              <i data-lucide="download-cloud" class="w-4 h-4"></i>
-              <span>تصدير نسخة احتياطية محلية</span>
-            </div>
-            <h3 class="text-xl font-extrabold text-main">حفظ نسخة احتياطية على الجهاز (JSON)</h3>
-            <p class="text-sm text-sub leading-relaxed">
-              سيتم تنزيل ملف نسخة احتياطية كاملة يشمل <strong class="text-main">جميع الأصناف وأسعارها وترتيبها</strong> بالإضافة إلى <strong class="text-main">كافة سجلات الجرد الأسبوعية السابقة</strong>.
-            </p>
-            <div class="app-subcard p-3.5 rounded-xl text-xs flex items-center gap-2.5">
-              <i data-lucide="file-json" class="w-5 h-5 text-cyan-500 shrink-0"></i>
-              <span dir="ltr" class="font-mono text-cyan-500 font-bold truncate">Glitch_Cafe_Backup_YYYY-MM-DD.json</span>
-            </div>
-          </div>
-
-          <button type="button" onclick="exportBackupJSON()"
-            class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-extrabold text-sm shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2.5 transition active:scale-[0.98]">
-            <i data-lucide="download" class="w-5 h-5"></i>
-            <span>تنزيل النسخة الاحتياطية الآن</span>
-          </button>
-        </div>
-
-        <!-- 2. Restore Backup Card -->
-        <div class="app-card rounded-2xl p-6 flex flex-col justify-between space-y-6">
-          <div class="space-y-3">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-500 text-xs font-extrabold">
-              <i data-lucide="upload-cloud" class="w-4 h-4"></i>
-              <span>استعادة البيانات من ملف</span>
-            </div>
-            <h3 class="text-xl font-extrabold text-main">استعادة نسخة احتياطية سابقة</h3>
-            <p class="text-sm text-sub leading-relaxed">
-              اختر ملف النسخة الاحتياطية (<code class="text-purple-500 font-bold">.json</code>) المحفوظ مسبقاً على جهازك لفحص محتوياته واسترجاع كافة الأصناف وسجلات الجرد فوراً ومزامنتها مع Firebase.
-            </p>
-
-            <label for="backupFileInput"
-              class="app-subcard mt-2 flex flex-col items-center justify-center p-5 border-2 border-dashed border-[var(--border-input)] hover:border-purple-500 rounded-2xl cursor-pointer transition group">
-              <i data-lucide="folder-up" class="w-8 h-8 text-dim group-hover:text-purple-500 mb-2 transition"></i>
-              <span id="selectedBackupFileName" class="text-sm font-extrabold text-sub group-hover:text-main text-center">
-                اضغط لاختيار ملف النسخة الاحتياطية (.json)
-              </span>
-              <span class="text-xs text-dim mt-1">سيتم فحص الملف وعرض ملخصه قبل الاستعادة</span>
-              <input type="file" id="backupFileInput" accept=".json,application/json" onchange="handleBackupFileSelect(event)" class="hidden" />
-            </label>
-
-            <!-- Preview Box -->
-            <div id="backupPreviewBox" class="hidden p-4 rounded-xl bg-purple-500/10 border border-purple-500/30 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold text-purple-500 flex items-center gap-1.5">
-                  <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
-                  <span>ملف نسخة احتياطية صالح!</span>
-                </span>
-                <span id="backupPreviewDate" class="text-[11px] text-dim font-bold"></span>
-              </div>
-              <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
-                <div class="app-subcard p-2 rounded-lg">
-                  <span class="text-dim">الأصناف بالملف: </span>
-                  <strong id="backupPreviewItems" class="text-cyan-500">0</strong>
-                </div>
-                <div class="app-subcard p-2 rounded-lg">
-                  <span class="text-dim">سجلات الجرد: </span>
-                  <strong id="backupPreviewAudits" class="text-pink-500">0</strong>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <button type="button" id="confirmRestoreBtn" onclick="confirmRestoreBackup()" disabled
-            class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 disabled:opacity-40 disabled:pointer-events-none text-white font-extrabold text-sm shadow-lg shadow-purple-500/25 flex items-center justify-center gap-2.5 transition active:scale-[0.98]">
-            <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
-            <span>تأكيد استعادة النسخة الاحتياطية</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 3. Danger Zone: Factory Reset -->
-      <div class="app-card border-2 border-rose-500/40 rounded-2xl p-6">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div class="space-y-2 max-w-2xl">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-500 text-xs font-extrabold">
-              <i data-lucide="shield-alert" class="w-4 h-4"></i>
-              <span>منطقة الخطر — إعادة ضبط المصنع</span>
-            </div>
-            <h3 class="text-xl font-black text-main">مسح البرنامج كاملاً وحذف جميع البيانات</h3>
-            <p class="text-sm text-sub leading-relaxed">
-              سيؤدي هذا الإجراء إلى <strong class="text-rose-500">الحذف النهائي والدائم</strong> لكافة الأصناف المسجلة، وجدول الجرد النشط، وجميع سجلات الجرد السابقة من ذاكرة المتصفح ومن قاعدة بيانات Firebase، وإعادة البرنامج لحالته الأولى الفارغة تماماً.
-            </p>
-          </div>
-
-          <div class="shrink-0">
-            <button type="button" onclick="initiateFactoryReset()"
-              class="w-full lg:w-auto py-3.5 px-7 rounded-xl bg-gradient-to-r from-rose-600 to-red-700 hover:from-rose-500 hover:to-red-600 text-white font-extrabold text-sm shadow-lg shadow-rose-600/30 flex items-center justify-center gap-2.5 transition active:scale-[0.98]">
-              <i data-lucide="trash-2" class="w-5 h-5"></i>
-              <span>مسح البرنامج كاملاً</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
   </main>
 
   <!-- Footer -->
   <footer class="relative z-10 border-t border-[var(--border-main)] py-4 px-4 text-center text-xs text-dim no-print">
-    <span>نظام إدارة المخزون والجرد الأسبوعي — </span>
-    <span class="text-cyan-500 font-extrabold">جليتش بلايستيشن & كافيه</span>
-    <span> • مزامنة لحظية عبر Firebase مع دعم العمل بدون إنترنت</span>
+    <span>نظام إدارة المخزون والجرد — </span>
+    <span class="headerBrandNameText text-cyan-500 font-extrabold">جليتش</span>
+    <span class="headerBrandSubtitleText"> بلايستيشن وكافيه</span>
+    <span> • مزامنة لحظية عبر Firebase و localStorage</span>
   </footer>
 
   <!-- =====================================================================
@@ -1158,27 +1520,56 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
+    // Firebase Paths: items, auditHistory, and settings/config (including pendingAudits)
     const DB_PATHS = {
       ITEMS: "items",
-      AUDITS: "auditHistory"
+      AUDITS: "auditHistory",
+      SETTINGS_CONFIG: "settings/config"
     };
 
     const itemsRef = ref(db, DB_PATHS.ITEMS);
     const auditsRef = ref(db, DB_PATHS.AUDITS);
+    const settingsConfigRef = ref(db, DB_PATHS.SETTINGS_CONFIG);
     const connectedRef = ref(db, ".info/connected");
 
     // LocalStorage Keys (Offline Fallback Cache)
     const STORAGE_KEYS = {
-      ITEMS: 'glitch_ps_cafe_items_v2',
-      AUDITS: 'glitch_ps_cafe_audits_v2',
-      THEME: 'glitch_ps_cafe_theme_v2'
+      ITEMS: 'glitch_ps_cafe_items_v3',
+      AUDITS: 'glitch_ps_cafe_audits_v3',
+      CONFIG: 'glitch_ps_cafe_config_v3',
+      THEME: 'glitch_ps_cafe_theme_v3'
+    };
+
+    // Default Settings & Security Passwords
+    const DEFAULT_CONFIG = {
+      brandName: 'جليتش',
+      brandSubtitle: 'بلايستيشن وكافيه',
+      brandImageUrl: '',
+      systemPassword: '',
+      dashboardPassword: '',
+      pendingAudits: []
     };
 
     // Global State
     let items = [];
     let auditHistory = [];
+    let appConfig = { ...DEFAULT_CONFIG, pendingAudits: [] };
+
+    // View & Audit States
+    let activeView = 'home'; // 'home' | 'entry-audit' | 'dashboard'
+    let activeDashboardTab = 'items'; // 'items' | 'audit' | 'history' | 'backup'
+    let isDashboardUnlocked = false;
+
+    // Entry Screen ("تسجيل جرد فعلي" / "تسجيل جرد سيستم") State
+    let entryMode = 'actual'; // 'actual' | 'system'
+    let entryQuantitiesMap = {}; // { [itemId]: number }
+    let selectedPendingAuditId = '';
+
+    // Dashboard Tab 2 ("إضافة ودمج الجرد") State
     let currentAuditEntries = [];
     let currentAuditFilter = 'all';
+
+    // Drag & Drop & Backup State
     let draggedIndex = null;
     let pendingBackupData = null;
 
@@ -1187,11 +1578,15 @@
     let editingDraftEntries = [];
     let candidateBatchesForEdit = [];
 
-    // Firebase Sync Flags to avoid echo loops
+    // Password Modal Callback
+    let pendingPasswordCallback = null;
+
+    // Firebase Sync Flags
     let isFirebaseOnline = false;
     let hasShownReconnectToast = false;
     let suppressNextItemsRemote = false;
     let suppressNextAuditsRemote = false;
+    let suppressNextConfigRemote = false;
 
     function refreshIcons() {
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -1212,20 +1607,20 @@
       if (!badge || !dot || !emoji || !text) return;
 
       if (isFirebaseOnline) {
-        badge.className = 'app-pill px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs font-extrabold border border-emerald-500/40 bg-emerald-500/10 text-emerald-500 transition';
-        dot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-emerald-500';
+        badge.className = 'app-pill px-2.5 sm:px-3.5 py-2 rounded-xl flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold border border-emerald-500/40 bg-emerald-500/10 text-emerald-500 transition';
+        dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-500';
         emoji.textContent = '🟢';
-        text.textContent = 'متصل أونلاين ';
+        text.textContent = 'متصل أونلاين';
       } else {
-        badge.className = 'app-pill px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs font-extrabold border border-rose-500/40 bg-rose-500/10 text-rose-500 transition';
-        dot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse';
+        badge.className = 'app-pill px-2.5 sm:px-3.5 py-2 rounded-xl flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold border border-rose-500/40 bg-rose-500/10 text-rose-500 transition';
+        dot.className = 'inline-block w-2 h-2 rounded-full bg-rose-500 animate-pulse';
         emoji.textContent = '🔴';
-        text.textContent = 'غير متصل (وضع أوفلاين)';
+        text.textContent = 'غير متصل (أوفلاين)';
       }
     }
 
     // =====================================================================
-    // 1. THEME MANAGEMENT (LIGHT / DARK MODE)
+    // THEME MANAGEMENT (LIGHT / DARK MODE)
     // =====================================================================
     function initTheme() {
       const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || 'dark';
@@ -1264,20 +1659,41 @@
     };
 
     // =====================================================================
-    // 2. LOCALSTORAGE FALLBACK + FIREBASE REALTIME SYNC
+    // LOCALSTORAGE FALLBACK + FIREBASE REALTIME SYNC
     // =====================================================================
+    function normalizeConfig(raw) {
+      const obj = raw && typeof raw === 'object' ? raw : {};
+      const pendingRaw = Array.isArray(obj.pendingAudits)
+        ? obj.pendingAudits
+        : (obj.pendingAudits && typeof obj.pendingAudits === 'object' ? Object.values(obj.pendingAudits) : []);
+
+      return {
+        brandName: typeof obj.brandName === 'string' && obj.brandName.trim() ? obj.brandName.trim() : DEFAULT_CONFIG.brandName,
+        brandSubtitle: typeof obj.brandSubtitle === 'string' && obj.brandSubtitle.trim() ? obj.brandSubtitle.trim() : DEFAULT_CONFIG.brandSubtitle,
+        brandImageUrl: typeof obj.brandImageUrl === 'string' ? obj.brandImageUrl.trim() : '',
+        systemPassword: typeof obj.systemPassword === 'string' && obj.systemPassword.length > 0 ? obj.systemPassword : DEFAULT_CONFIG.systemPassword,
+        dashboardPassword: typeof obj.dashboardPassword === 'string' && obj.dashboardPassword.length > 0 ? obj.dashboardPassword : DEFAULT_CONFIG.dashboardPassword,
+        pendingAudits: pendingRaw.filter(Boolean)
+      };
+    }
+
     function loadFromLocalStorageFallback() {
       try {
         const rawItems = localStorage.getItem(STORAGE_KEYS.ITEMS);
         const rawAudits = localStorage.getItem(STORAGE_KEYS.AUDITS);
+        const rawConfig = localStorage.getItem(STORAGE_KEYS.CONFIG);
+
         items = rawItems ? JSON.parse(rawItems) : [];
         auditHistory = rawAudits ? JSON.parse(rawAudits) : [];
+        appConfig = normalizeConfig(rawConfig ? JSON.parse(rawConfig) : null);
+
         if (!Array.isArray(items)) items = [];
         if (!Array.isArray(auditHistory)) auditHistory = [];
       } catch (err) {
         console.error('Error loading localStorage fallback:', err);
         items = [];
         auditHistory = [];
+        appConfig = { ...DEFAULT_CONFIG, pendingAudits: [] };
       }
     }
 
@@ -1291,25 +1707,36 @@
 
     function syncItemsToFirebaseAndCache() {
       writeLocalCache(STORAGE_KEYS.ITEMS, items);
-      updateHeaderStats();
-      updateBackupStats();
+      updateAllCountsAndBrandUI();
 
       suppressNextItemsRemote = true;
       set(itemsRef, items).catch((err) => {
         suppressNextItemsRemote = false;
-        console.warn('Firebase items sync queued/failed (offline fallback active):', err);
+        console.warn('Firebase items sync queued/failed:', err);
       });
     }
 
     function syncAuditsToFirebaseAndCache() {
       writeLocalCache(STORAGE_KEYS.AUDITS, auditHistory);
-      updateHeaderStats();
-      updateBackupStats();
+      updateAllCountsAndBrandUI();
 
       suppressNextAuditsRemote = true;
       set(auditsRef, auditHistory).catch((err) => {
         suppressNextAuditsRemote = false;
-        console.warn('Firebase audits sync queued/failed (offline fallback active):', err);
+        console.warn('Firebase audits sync queued/failed:', err);
+      });
+    }
+
+    function syncConfigToFirebaseAndCache() {
+      const cleanConfig = normalizeConfig(appConfig);
+      appConfig = cleanConfig;
+      writeLocalCache(STORAGE_KEYS.CONFIG, cleanConfig);
+      updateAllCountsAndBrandUI();
+
+      suppressNextConfigRemote = true;
+      set(settingsConfigRef, cleanConfig).catch((err) => {
+        suppressNextConfigRemote = false;
+        console.warn('Firebase settings/config sync queued/failed:', err);
       });
     }
 
@@ -1323,9 +1750,9 @@
         if (connected) {
           if (hasShownReconnectToast) {
             showToast('عاد الاتصال وتمت مزامنة البيانات لحظياً 🟢', 'success');
-            // Push latest local cache upon reconnection to ensure any offline changes sync
             set(itemsRef, items).catch(() => {});
             set(auditsRef, auditHistory).catch(() => {});
+            set(settingsConfigRef, normalizeConfig(appConfig)).catch(() => {});
           }
           hasShownReconnectToast = true;
         }
@@ -1333,9 +1760,10 @@
 
       window.addEventListener('online', () => {
         updateConnectionUI(true);
-        showToast('تم استعادة الاتصال بالإنترنت — جاري مزامنة الفايربيز...', 'info');
+        showToast('تم استعادة الاتصال — جاري المزامنة اللحظية...', 'info');
         set(itemsRef, items).catch(() => {});
         set(auditsRef, auditHistory).catch(() => {});
+        set(settingsConfigRef, normalizeConfig(appConfig)).catch(() => {});
       });
 
       window.addEventListener('offline', () => {
@@ -1349,23 +1777,18 @@
           suppressNextItemsRemote = false;
           return;
         }
-
         const val = snapshot.val();
         if (val !== null && val !== undefined) {
-          const parsedItems = Array.isArray(val) ? val.filter(Boolean) : Object.values(val).filter(Boolean);
-          items = parsedItems;
+          items = Array.isArray(val) ? val.filter(Boolean) : Object.values(val).filter(Boolean);
           writeLocalCache(STORAGE_KEYS.ITEMS, items);
           syncAuditOrderWithItems();
           renderItemsTable();
           renderAuditTable();
-          updateHeaderStats();
-          updateBackupStats();
+          if (activeView === 'entry-audit') renderEntryAuditTable();
+          updateAllCountsAndBrandUI();
         } else if (items.length > 0 && isFirebaseOnline) {
-          // Initialize remote items if empty on Firebase
           set(itemsRef, items).catch(() => {});
         }
-      }, (err) => {
-        console.error('Firebase items listener error:', err);
       });
 
       // Real-time listener for auditHistory
@@ -1374,7 +1797,6 @@
           suppressNextAuditsRemote = false;
           return;
         }
-
         const val = snapshot.val();
         if (val !== null && val !== undefined) {
           const parsedAudits = Array.isArray(val) ? val.filter(Boolean) : Object.values(val).filter(Boolean);
@@ -1387,18 +1809,748 @@
           writeLocalCache(STORAGE_KEYS.AUDITS, auditHistory);
           populateHistoryDateDropdown();
           renderHistoryTable();
-          updateHeaderStats();
-          updateBackupStats();
+          updateAllCountsAndBrandUI();
         } else if (auditHistory.length > 0 && isFirebaseOnline) {
           set(auditsRef, auditHistory).catch(() => {});
         }
-      }, (err) => {
-        console.error('Firebase auditHistory listener error:', err);
+      });
+
+      // Real-time listener for settings/config (Brand, Passwords, Pending Audits)
+      onValue(settingsConfigRef, (snapshot) => {
+        if (suppressNextConfigRemote) {
+          suppressNextConfigRemote = false;
+          return;
+        }
+        const val = snapshot.val();
+        if (val !== null && val !== undefined) {
+          appConfig = normalizeConfig(val);
+          writeLocalCache(STORAGE_KEYS.CONFIG, appConfig);
+          applyBrandAndSettingsUI();
+          renderPendingAuditsUI();
+          if (activeView === 'entry-audit') {
+            refreshPendingDropdownForCurrentDate(false);
+          }
+          updateAllCountsAndBrandUI();
+        } else if (isFirebaseOnline) {
+          set(settingsConfigRef, normalizeConfig(appConfig)).catch(() => {});
+        }
       });
     }
 
     // =====================================================================
-    // 3. FORMATTING & UI HELPERS
+    // BRAND IDENTITY & SETTINGS UI SYNC
+    // =====================================================================
+    window.handleBrandImageError = function () {
+      const img = document.getElementById('homeBrandImage');
+      const fallback = document.getElementById('homeBrandFallbackIcon');
+      if (img) img.classList.add('hidden');
+      if (fallback) fallback.classList.remove('hidden');
+    };
+
+    window.handleBrandImageLoad = function () {
+      const img = document.getElementById('homeBrandImage');
+      const fallback = document.getElementById('homeBrandFallbackIcon');
+      if (!img || !img.src || img.src === window.location.href) return;
+      if (img.naturalWidth > 0) {
+        img.classList.remove('hidden');
+        if (fallback) fallback.classList.add('hidden');
+      }
+    };
+
+    function applyBrandAndSettingsUI() {
+      const nameVal = appConfig.brandName || DEFAULT_CONFIG.brandName;
+      const subVal = appConfig.brandSubtitle || DEFAULT_CONFIG.brandSubtitle;
+      const imgUrl = (appConfig.brandImageUrl || '').trim();
+
+      document.title = `${nameVal} — ${subVal} | إدارة المخزون والجرد`;
+
+      const homeName = document.getElementById('homeBrandName');
+      const homeSub = document.getElementById('homeBrandSubtitle');
+      if (homeName) homeName.textContent = nameVal;
+      if (homeSub) homeSub.textContent = subVal;
+
+      document.querySelectorAll('.headerBrandNameText').forEach(el => {
+        el.textContent = nameVal;
+      });
+      document.querySelectorAll('.headerBrandSubtitleText').forEach(el => {
+        el.textContent = subVal;
+      });
+
+      const imgEl = document.getElementById('homeBrandImage');
+      const fallbackEl = document.getElementById('homeBrandFallbackIcon');
+      if (imgEl && fallbackEl) {
+        if (imgUrl) {
+          imgEl.src = imgUrl;
+          imgEl.classList.remove('hidden');
+          fallbackEl.classList.add('hidden');
+        } else {
+          imgEl.removeAttribute('src');
+          imgEl.classList.add('hidden');
+          fallbackEl.classList.remove('hidden');
+        }
+      }
+
+      // Sync settings form fields if present
+      const sName = document.getElementById('settingBrandName');
+      const sSub = document.getElementById('settingBrandSubtitle');
+      const sImg = document.getElementById('settingBrandImageUrl');
+      const sSysPass = document.getElementById('settingSystemPassword');
+      const sDashPass = document.getElementById('settingDashboardPassword');
+
+      if (sName && document.activeElement !== sName) sName.value = nameVal;
+      if (sSub && document.activeElement !== sSub) sSub.value = subVal;
+      if (sImg && document.activeElement !== sImg) sImg.value = imgUrl;
+      if (sSysPass && document.activeElement !== sSysPass) sSysPass.value = appConfig.systemPassword;
+      if (sDashPass && document.activeElement !== sDashPass) sDashPass.value = appConfig.dashboardPassword;
+
+      updateDashboardLockDot();
+    }
+
+    function updateDashboardLockDot() {
+      const dot = document.getElementById('dashboardLockIndicatorDot');
+      if (!dot) return;
+      if (!appConfig.dashboardPassword || isDashboardUnlocked) {
+        dot.className = 'absolute -top-1 -left-1 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[var(--bg-page)]';
+      } else {
+        dot.className = 'absolute -top-1 -left-1 w-2.5 h-2.5 rounded-full bg-amber-400 border-2 border-[var(--bg-page)]';
+      }
+    }
+
+    document.getElementById('brandAndSecurityForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const brandName = document.getElementById('settingBrandName').value.trim();
+      const brandSubtitle = document.getElementById('settingBrandSubtitle').value.trim();
+      const brandImageUrl = document.getElementById('settingBrandImageUrl').value.trim();
+      const systemPassword = document.getElementById('settingSystemPassword').value;
+      const dashboardPassword = document.getElementById('settingDashboardPassword').value;
+
+      if (!brandName || !brandSubtitle) {
+        showToast('يرجى إدخال اسم البراند والعنوان الفرعي', 'error');
+        return;
+      }
+
+      appConfig = {
+        ...appConfig,
+        brandName,
+        brandSubtitle,
+        brandImageUrl,
+        systemPassword,
+        dashboardPassword
+      };
+
+      syncConfigToFirebaseAndCache();
+      applyBrandAndSettingsUI();
+      showToast('تم حفظ ومزامنة إعدادات البراند والأرقام السرية بنجاح!', 'success');
+    });
+
+    // =====================================================================
+    // PASSWORD MODAL GATE (SYSTEM AUDIT & DASHBOARD)
+    // =====================================================================
+    function requestPassword(title, subtitle, expectedPassword, onSuccess) {
+      if (!expectedPassword) {
+        onSuccess();
+        return;
+      }
+      pendingPasswordCallback = onSuccess;
+      const modal = document.getElementById('passwordModal');
+      const input = document.getElementById('passwordModalInput');
+      const errEl = document.getElementById('passwordModalError');
+
+      document.getElementById('passwordModalTitle').textContent = title;
+      document.getElementById('passwordModalSubtitle').textContent = subtitle;
+      input.value = '';
+      errEl.classList.add('hidden');
+      input.dataset.expected = expectedPassword;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      refreshIcons();
+      setTimeout(() => input.focus(), 80);
+    }
+
+    window.closePasswordModal = function () {
+      const modal = document.getElementById('passwordModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingPasswordCallback = null;
+    };
+
+    document.getElementById('passwordModalForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('passwordModalInput');
+      const errEl = document.getElementById('passwordModalError');
+      const entered = input.value;
+      const expected = input.dataset.expected || '';
+
+      if (entered === expected) {
+        const cb = pendingPasswordCallback;
+        closePasswordModal();
+        if (typeof cb === 'function') cb();
+      } else {
+        errEl.classList.remove('hidden');
+        input.select();
+      }
+    });
+
+    // =====================================================================
+    // VIEW SWITCHING (HOME / ENTRY AUDIT / DASHBOARD)
+    // =====================================================================
+    function setActiveView(viewName) {
+      activeView = viewName;
+      document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      refreshIcons();
+    }
+
+    window.goHome = function () {
+      setActiveView('home');
+      updateAllCountsAndBrandUI();
+    };
+
+    window.handleDashboardIconClick = function () {
+      if (activeView === 'dashboard') {
+        goHome();
+        return;
+      }
+
+      if (isDashboardUnlocked || !appConfig.dashboardPassword) {
+        isDashboardUnlocked = true;
+        updateDashboardLockDot();
+        setActiveView('dashboard');
+        switchTab(activeDashboardTab);
+        return;
+      }
+
+      requestPassword(
+        'دخول الداشبورد',
+        'أدخل باسورد الداشبورد لفتح لوحة التحكم',
+        appConfig.dashboardPassword,
+        () => {
+          isDashboardUnlocked = true;
+          updateDashboardLockDot();
+          setActiveView('dashboard');
+          switchTab(activeDashboardTab);
+          showToast('تم فتح الداشبورد بنجاح', 'success');
+        }
+      );
+    };
+
+    window.lockDashboardSession = function () {
+      isDashboardUnlocked = false;
+      updateDashboardLockDot();
+      goHome();
+      showToast('تم قفل الداشبورد', 'info');
+    };
+
+    // =====================================================================
+    // ENTRY AUDIT FLOW ("تسجيل جرد فعلي" & "تسجيل جرد سيستم") + PENDING MERGE
+    // =====================================================================
+    function getTodayDateString() {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    window.openEntryAuditScreen = function (mode, prefillDate = null, prefillPendingId = null) {
+      const startEntry = () => {
+        entryMode = mode === 'system' ? 'system' : 'actual';
+        setActiveView('entry-audit');
+
+        const titleEl = document.getElementById('entryModeTitle');
+        const subEl = document.getElementById('entryModeSubtitle');
+        const colHeaderEl = document.getElementById('entryNumberColumnHeader');
+        const badgeIconEl = document.getElementById('entryModeBadgeIcon');
+
+        if (entryMode === 'system') {
+          titleEl.textContent = 'تسجيل جرد سيستم';
+          subEl.textContent = 'اختر التاريخ أولاً، وحدد الجرد المعلق إن وُجد، ثم أدخل عدد السيستم لكل صنف';
+          colHeaderEl.textContent = 'عدد السيستم';
+          colHeaderEl.className = 'py-3.5 px-3 sm:px-5 font-extrabold w-36 sm:w-44 text-center text-cyan-500';
+          badgeIconEl.className = 'p-3 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-500 shrink-0';
+          badgeIconEl.innerHTML = '<i data-lucide="monitor-check" class="w-6 h-6"></i>';
+        } else {
+          titleEl.textContent = 'تسجيل جرد فعلي';
+          subEl.textContent = 'اختر التاريخ أولاً، وحدد الجرد المعلق إن وُجد، ثم أدخل العدد الفعلي لكل صنف';
+          colHeaderEl.textContent = 'العدد الفعلي';
+          colHeaderEl.className = 'py-3.5 px-3 sm:px-5 font-extrabold w-36 sm:w-44 text-center text-pink-500';
+          badgeIconEl.className = 'p-3 rounded-2xl bg-pink-500/15 border border-pink-500/30 text-pink-500 shrink-0';
+          badgeIconEl.innerHTML = '<i data-lucide="clipboard-check" class="w-6 h-6"></i>';
+        }
+
+        const dateInput = document.getElementById('entryAuditDateInput');
+        dateInput.value = prefillDate || getTodayDateString();
+
+        selectedPendingAuditId = prefillPendingId || '';
+        refreshPendingDropdownForCurrentDate(true);
+        renderEntryAuditTable();
+        refreshIcons();
+      };
+
+      if (mode === 'system' && appConfig.systemPassword) {
+        requestPassword(
+          'رقم سري — جرد السيستم',
+          'أدخل الرقم السري الخاص بتسجيل جرد السيستم',
+          appConfig.systemPassword,
+          startEntry
+        );
+      } else {
+        startEntry();
+      }
+    };
+
+    function getPendingAuditsList() {
+      return Array.isArray(appConfig.pendingAudits) ? appConfig.pendingAudits : [];
+    }
+
+    function refreshPendingDropdownForCurrentDate(autoSelectMatchingDate) {
+      const dateVal = document.getElementById('entryAuditDateInput').value;
+      const allPending = getPendingAuditsList();
+      const matchingDatePending = allPending.filter(p => p.date === dateVal);
+      const listToShow = matchingDatePending.length > 0 ? matchingDatePending : allPending;
+
+      const wrapper = document.getElementById('pendingAuditSelectWrapper');
+      const select = document.getElementById('pendingAuditSelect');
+
+      if (allPending.length === 0) {
+        wrapper.classList.add('hidden');
+        selectedPendingAuditId = '';
+        entryQuantitiesMap = {};
+        updateEntryMergeBanner();
+        return;
+      }
+
+      wrapper.classList.remove('hidden');
+      select.innerHTML = '<option value="">-- بدء جرد جديد لهذا التاريخ --</option>';
+
+      listToShow.forEach((p, i) => {
+        const hasActual = Array.isArray(p.actualMap) || (p.actualByItem && Object.keys(p.actualByItem).length > 0);
+        const hasSystem = Array.isArray(p.systemMap) || (p.systemByItem && Object.keys(p.systemByItem).length > 0);
+        const sideLabel = hasActual && hasSystem
+          ? 'فعلي + سيستم'
+          : hasActual
+            ? 'فعلي فقط (بانتظار السيستم)'
+            : 'سيستم فقط (بانتظار الفعلي)';
+
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = `${p.date} — ${sideLabel} #${i + 1}`;
+        select.appendChild(opt);
+      });
+
+      if (autoSelectMatchingDate) {
+        if (selectedPendingAuditId && listToShow.some(p => p.id === selectedPendingAuditId)) {
+          select.value = selectedPendingAuditId;
+        } else if (matchingDatePending.length > 0) {
+          selectedPendingAuditId = matchingDatePending[0].id;
+          select.value = selectedPendingAuditId;
+        } else {
+          selectedPendingAuditId = '';
+          select.value = '';
+        }
+      } else {
+        if (selectedPendingAuditId && listToShow.some(p => p.id === selectedPendingAuditId)) {
+          select.value = selectedPendingAuditId;
+        } else {
+          select.value = '';
+          selectedPendingAuditId = '';
+        }
+      }
+
+      loadQuantitiesFromSelectedPending();
+      updateEntryMergeBanner();
+    }
+
+    function loadQuantitiesFromSelectedPending() {
+      entryQuantitiesMap = {};
+      if (!selectedPendingAuditId) return;
+      const pending = getPendingAuditsList().find(p => p.id === selectedPendingAuditId);
+      if (!pending) return;
+
+      const sourceMap = entryMode === 'system'
+        ? (pending.systemByItem || {})
+        : (pending.actualByItem || {});
+
+      items.forEach(item => {
+        if (sourceMap && sourceMap[item.id] !== undefined) {
+          entryQuantitiesMap[item.id] = Number(sourceMap[item.id]) || 0;
+        }
+      });
+    }
+
+    function updateEntryMergeBanner() {
+      const statusText = document.getElementById('entryMergeStatusText');
+      const counterpartBadge = document.getElementById('entryMergeCounterpartBadge');
+      if (!statusText || !counterpartBadge) return;
+
+      const pending = selectedPendingAuditId
+        ? getPendingAuditsList().find(p => p.id === selectedPendingAuditId)
+        : null;
+
+      if (pending) {
+        const hasActual = pending.actualByItem && Object.keys(pending.actualByItem).length > 0;
+        const hasSystem = pending.systemByItem && Object.keys(pending.systemByItem).length > 0;
+
+        if (entryMode === 'system') {
+          statusText.textContent = `أنت تستكمل الجرد المعلق لتاريخ (${pending.date}). عند الضغط على "تسجيل داخل الداشبورد" سيتم دمج الفعلي والسيستم وحساب الفروق.`;
+          counterpartBadge.textContent = hasActual ? 'الفعلي مسجل في المعلق ✓' : 'الفعلي غير مسجل بعد';
+          counterpartBadge.className = hasActual
+            ? 'px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 text-[11px] font-extrabold shrink-0 self-start sm:self-auto'
+            : 'px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-500 border border-amber-500/30 text-[11px] font-extrabold shrink-0 self-start sm:self-auto';
+        } else {
+          statusText.textContent = `أنت تستكمل الجرد المعلق لتاريخ (${pending.date}). عند الضغط على "تسجيل داخل الداشبورد" سيتم دمج الفعلي والسيستم وحساب الفروق.`;
+          counterpartBadge.textContent = hasSystem ? 'السيستم مسجل في المعلق ✓' : 'السيستم غير مسجل بعد';
+          counterpartBadge.className = hasSystem
+            ? 'px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 text-[11px] font-extrabold shrink-0 self-start sm:self-auto'
+            : 'px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-500 border border-amber-500/30 text-[11px] font-extrabold shrink-0 self-start sm:self-auto';
+        }
+      } else {
+        if (entryMode === 'system') {
+          statusText.textContent = 'سيتم حفظ جرد السيستم كجرد معلق للتاريخ المختار، أو دمجه مباشرة إذا وُجد جرد فعلي معلق لنفس التاريخ.';
+          counterpartBadge.textContent = 'جرد سيستم جديد';
+          counterpartBadge.className = 'px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-500 border border-cyan-500/30 text-[11px] font-extrabold shrink-0 self-start sm:self-auto';
+        } else {
+          statusText.textContent = 'سيتم حفظ الجرد الفعلي كجرد معلق للتاريخ المختار، أو دمجه مباشرة إذا وُجد جرد سيستم معلق لنفس التاريخ.';
+          counterpartBadge.textContent = 'جرد فعلي جديد';
+          counterpartBadge.className = 'px-2.5 py-1 rounded-lg bg-pink-500/15 text-pink-500 border border-pink-500/30 text-[11px] font-extrabold shrink-0 self-start sm:self-auto';
+        }
+      }
+    }
+
+    window.handleEntryDateChange = function () {
+      selectedPendingAuditId = '';
+      refreshPendingDropdownForCurrentDate(true);
+      renderEntryAuditTable();
+    };
+
+    window.handlePendingAuditSelectChange = function (val) {
+      selectedPendingAuditId = val || '';
+      loadQuantitiesFromSelectedPending();
+      updateEntryMergeBanner();
+      renderEntryAuditTable();
+    };
+
+    window.clearEntryNumbers = function () {
+      entryQuantitiesMap = {};
+      renderEntryAuditTable();
+      showToast('تم تصفير الأرقام المدخلة', 'info');
+    };
+
+    window.updateEntryItemQty = function (itemId, rawVal) {
+      const parsed = rawVal === '' ? 0 : parseFloat(rawVal);
+      entryQuantitiesMap[itemId] = isNaN(parsed) ? 0 : parsed;
+      updateEntryTotalDisplay();
+    };
+
+    function updateEntryTotalDisplay() {
+      let sum = 0;
+      items.forEach(item => {
+        sum += Number(entryQuantitiesMap[item.id]) || 0;
+      });
+      const totalCell = document.getElementById('entryTotalQtyCell');
+      const countLabel = document.getElementById('entryItemsCountLabel');
+      if (totalCell) totalCell.textContent = sum;
+      if (countLabel) countLabel.textContent = items.length;
+    }
+
+    window.renderEntryAuditTable = function () {
+      const tbody = document.getElementById('entryAuditTableBody');
+      const emptyState = document.getElementById('entryAuditEmptyState');
+      const searchQuery = (document.getElementById('entrySearchInput')?.value || '').trim().toLowerCase();
+      if (!tbody) return;
+
+      tbody.innerHTML = '';
+      if (items.length === 0) {
+        emptyState.classList.remove('hidden');
+        updateEntryTotalDisplay();
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      const inputColorClass = entryMode === 'system' ? 'text-cyan-500' : 'text-pink-500';
+
+      items.forEach((item, index) => {
+        if (searchQuery && !item.name.toLowerCase().includes(searchQuery)) return;
+        const currentQty = entryQuantitiesMap[item.id] !== undefined ? entryQuantitiesMap[item.id] : '';
+
+        const tr = document.createElement('tr');
+        tr.className = 'app-table-row';
+        tr.innerHTML = `
+          <td class="py-3 px-3 text-center">
+            <span class="app-pill inline-flex items-center justify-center w-7 h-7 rounded-lg font-extrabold text-xs">
+              ${index + 1}
+            </span>
+          </td>
+          <td class="py-3 px-4 font-extrabold text-main text-sm sm:text-base">
+            ${escapeHTML(item.name)}
+          </td>
+          <td class="py-3 px-3 sm:px-5 text-center">
+            <input type="number" step="any" value="${currentQty}" placeholder="0"
+              onfocus="this.select()"
+              oninput="updateEntryItemQty('${item.id}', this.value)"
+              class="app-input w-24 sm:w-32 text-center rounded-xl py-2.5 px-2 ${inputColorClass} font-black text-base" />
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      updateEntryTotalDisplay();
+    };
+
+    function buildCurrentModeQtyMap() {
+      const map = {};
+      items.forEach(item => {
+        map[item.id] = Number(entryQuantitiesMap[item.id]) || 0;
+      });
+      return map;
+    }
+
+    function upsertPendingAuditRecord(dateVal, mode, qtyMap) {
+      const pendingList = [...getPendingAuditsList()];
+      let targetIdx = -1;
+
+      if (selectedPendingAuditId) {
+        targetIdx = pendingList.findIndex(p => p.id === selectedPendingAuditId);
+      }
+      if (targetIdx === -1) {
+        targetIdx = pendingList.findIndex(p => {
+          if (p.date !== dateVal) return false;
+          if (mode === 'system') return !p.systemByItem;
+          return !p.actualByItem;
+        });
+      }
+
+      if (targetIdx !== -1) {
+        const existing = pendingList[targetIdx];
+        pendingList[targetIdx] = {
+          ...existing,
+          date: dateVal,
+          updatedAt: new Date().toISOString(),
+          actualByItem: mode === 'actual' ? { ...qtyMap } : (existing.actualByItem || null),
+          systemByItem: mode === 'system' ? { ...qtyMap } : (existing.systemByItem || null)
+        };
+        return { pendingList, record: pendingList[targetIdx] };
+      } else {
+        const newRecord = {
+          id: 'pending_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          date: dateVal,
+          createdAt: new Date().toISOString(),
+          actualByItem: mode === 'actual' ? { ...qtyMap } : null,
+          systemByItem: mode === 'system' ? { ...qtyMap } : null
+        };
+        pendingList.unshift(newRecord);
+        return { pendingList, record: newRecord };
+      }
+    }
+
+    window.saveAsPendingAudit = function () {
+      const dateVal = document.getElementById('entryAuditDateInput').value;
+      if (!dateVal) {
+        showToast('يرجى اختيار تاريخ الجرد أولاً', 'error');
+        return;
+      }
+      if (items.length === 0) {
+        showToast('لا توجد أصناف مسجلة لحفظ الجرد', 'error');
+        return;
+      }
+
+      const qtyMap = buildCurrentModeQtyMap();
+      const { pendingList, record } = upsertPendingAuditRecord(dateVal, entryMode, qtyMap);
+
+      appConfig = {
+        ...appConfig,
+        pendingAudits: pendingList
+      };
+      selectedPendingAuditId = record.id;
+      syncConfigToFirebaseAndCache();
+      renderPendingAuditsUI();
+      updateEntryMergeBanner();
+
+      showToast(`تم حفظ الجرد المعلق لتاريخ ${dateVal} ومزامنته لحظياً!`, 'success');
+    };
+
+    window.registerInsideDashboard = function () {
+      const dateVal = document.getElementById('entryAuditDateInput').value;
+      if (!dateVal) {
+        showToast('يرجى اختيار تاريخ الجرد أولاً', 'error');
+        return;
+      }
+      if (items.length === 0) {
+        showToast('لا توجد أصناف مسجلة لترحيل الجرد', 'error');
+        return;
+      }
+
+      const qtyMap = buildCurrentModeQtyMap();
+      const { pendingList, record } = upsertPendingAuditRecord(dateVal, entryMode, qtyMap);
+
+      const finalActualMap = record.actualByItem || {};
+      const finalSystemMap = record.systemByItem || {};
+
+      // Build merged audit batch with diffs (quantity & money) and prices
+      const mergedEntries = items.map((item, idx) => {
+        const systemQty = Number(finalSystemMap[item.id]) || 0;
+        const actualQty = Number(finalActualMap[item.id]) || 0;
+        const diffQty = actualQty - systemQty;
+        const diffMoney = diffQty * (Number(item.price) || 0);
+
+        return {
+          serial: idx + 1,
+          itemId: item.id,
+          name: item.name,
+          price: Number(item.price) || 0,
+          systemQty,
+          actualQty,
+          diffQty,
+          diffMoney
+        };
+      });
+
+      const auditBatch = {
+        id: 'audit_' + Date.now(),
+        date: dateVal,
+        createdAt: new Date().toISOString(),
+        entries: mergedEntries
+      };
+
+      auditHistory.unshift(auditBatch);
+      syncAuditsToFirebaseAndCache();
+
+      // Remove merged pending audit record
+      const remainingPending = pendingList.filter(p => p.id !== record.id);
+      appConfig = {
+        ...appConfig,
+        pendingAudits: remainingPending
+      };
+      syncConfigToFirebaseAndCache();
+
+      selectedPendingAuditId = '';
+      entryQuantitiesMap = {};
+
+      isDashboardUnlocked = true;
+      updateDashboardLockDot();
+      setActiveView('dashboard');
+      populateHistoryDateDropdown();
+      renderHistoryTable();
+      renderPendingAuditsUI();
+      switchTab('history');
+
+      showToast(`تم دمج وترحيل جرد (${dateVal}) داخل الداشبورد وحساب الفروق بنجاح!`, 'success');
+    };
+
+    // =====================================================================
+    // DASHBOARD TAB 2: PENDING AUDITS & STANDARD AUDIT TABLE
+    // =====================================================================
+    function renderPendingAuditsUI() {
+      const pendingList = getPendingAuditsList();
+      const badge = document.getElementById('dashboardPendingCountBadge');
+      const container = document.getElementById('dashboardPendingList');
+      const homeBanner = document.getElementById('homePendingAuditsBanner');
+      const homeText = document.getElementById('homePendingAuditsListText');
+
+      if (badge) badge.textContent = `${pendingList.length} جرد معلق`;
+
+      if (homeBanner && homeText) {
+        if (pendingList.length > 0) {
+          homeBanner.classList.remove('hidden');
+          const summaryDates = pendingList.slice(0, 3).map(p => p.date).join(' • ');
+          homeText.textContent = `التواريخ المعلقة (${pendingList.length}): ${summaryDates}`;
+        } else {
+          homeBanner.classList.add('hidden');
+        }
+      }
+
+      if (!container) return;
+      container.innerHTML = '';
+
+      if (pendingList.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full app-subcard rounded-xl p-4 text-center text-xs text-dim font-bold">
+            لا توجد جرود معلقة حالياً. أي جرد فعلي أو سيستم يتم حفظه كجرد معلق سيظهر هنا لاستكماله ودمجه.
+          </div>
+        `;
+        refreshIcons();
+        return;
+      }
+
+      pendingList.forEach(p => {
+        const hasActual = Boolean(p.actualByItem);
+        const hasSystem = Boolean(p.systemByItem);
+
+        const card = document.createElement('div');
+        card.className = 'app-subcard rounded-xl p-3.5 border border-amber-500/30 flex flex-col justify-between gap-3';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-black text-sm text-cyan-500">${escapeHTML(p.date)}</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-extrabold">
+              <span class="px-2 py-0.5 rounded-md ${hasActual ? 'bg-emerald-500/15 text-emerald-500' : 'bg-slate-800 text-slate-400'}">
+                فعلي ${hasActual ? '✓' : '—'}
+              </span>
+              <span class="px-2 py-0.5 rounded-md ${hasSystem ? 'bg-cyan-500/15 text-cyan-500' : 'bg-slate-800 text-slate-400'}">
+                سيستم ${hasSystem ? '✓' : '—'}
+              </span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openEntryAuditScreen('actual', '${p.date}', '${p.id}')"
+              class="flex-1 py-2 px-2.5 rounded-lg bg-pink-500/15 hover:bg-pink-500/25 text-pink-500 border border-pink-500/30 text-xs font-extrabold transition">
+              إدخال/تعديل الفعلي
+            </button>
+            <button type="button" onclick="openEntryAuditScreen('system', '${p.date}', '${p.id}')"
+              class="flex-1 py-2 px-2.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-500 border border-cyan-500/30 text-xs font-extrabold transition">
+              إدخال/تعديل السيستم
+            </button>
+            <button type="button" onclick="loadPendingIntoDashboardAudit('${p.id}')"
+              class="py-2 px-3 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-500 border border-emerald-500/30 text-xs font-extrabold transition">
+              فتح ودمج
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      refreshIcons();
+    }
+
+    window.loadPendingIntoDashboardAuditIfExists = function () {
+      const dateVal = document.getElementById('auditDateInput').value;
+      const badge = document.getElementById('activeAuditDateBadge');
+      if (badge && dateVal) badge.textContent = dateVal;
+
+      const match = getPendingAuditsList().find(p => p.date === dateVal);
+      if (match) {
+        loadPendingIntoDashboardAudit(match.id);
+      }
+    };
+
+    window.loadPendingIntoDashboardAudit = function (pendingId) {
+      const p = getPendingAuditsList().find(item => item.id === pendingId);
+      if (!p) return;
+
+      document.getElementById('auditDateInput').value = p.date;
+      document.getElementById('activeAuditDateBadge').textContent = p.date;
+
+      const actualMap = p.actualByItem || {};
+      const systemMap = p.systemByItem || {};
+
+      currentAuditEntries = items.map(item => ({
+        itemId: item.id,
+        name: item.name,
+        price: item.price,
+        systemQty: Number(systemMap[item.id]) || 0,
+        actualQty: Number(actualMap[item.id]) || 0
+      }));
+
+      switchTab('audit');
+      renderAuditTable();
+      showToast(`تم تحميل بيانات الجرد المعلق لتاريخ (${p.date}) في جدول الدمج`, 'info');
+    };
+
+    // =====================================================================
+    // FORMATTING & UI HELPERS
     // =====================================================================
     function formatMoney(amount) {
       const num = Number(amount) || 0;
@@ -1426,21 +2578,25 @@
 
     function setDefaultAuditDate() {
       const dateInput = document.getElementById('auditDateInput');
-      const today = new Date();
-      const yyyy = today.getFullYear();
-      const mm = String(today.getMonth() + 1).padStart(2, '0');
-      const dd = String(today.getDate()).padStart(2, '0');
-      const formattedDate = `${yyyy}-${mm}-${dd}`;
+      const formattedDate = getTodayDateString();
       if (dateInput) dateInput.value = formattedDate;
       const badge = document.getElementById('activeAuditDateBadge');
       if (badge) badge.textContent = formattedDate;
     }
 
-    function updateHeaderStats() {
+    function updateAllCountsAndBrandUI() {
       const itemsCountEl = document.getElementById('headerItemsCount');
       const auditsCountEl = document.getElementById('headerAuditsCount');
+      const homeItemsEl = document.getElementById('homeItemsCount');
+      const homeAuditsEl = document.getElementById('homeAuditsCount');
+
       if (itemsCountEl) itemsCountEl.textContent = items.length;
       if (auditsCountEl) auditsCountEl.textContent = auditHistory.length;
+      if (homeItemsEl) homeItemsEl.textContent = items.length;
+      if (homeAuditsEl) homeAuditsEl.textContent = auditHistory.length;
+
+      updateBackupStats();
+      renderPendingAuditsUI();
     }
 
     function showToast(message, type = 'success') {
@@ -1509,9 +2665,10 @@
     }
 
     // =====================================================================
-    // 4. TAB NAVIGATION
+    // DASHBOARD TAB NAVIGATION
     // =====================================================================
     window.switchTab = function (tabId) {
+      activeDashboardTab = tabId;
       document.querySelectorAll('.tab-panel').forEach(panel => {
         panel.classList.add('hidden');
       });
@@ -1519,7 +2676,7 @@
       if (targetPanel) targetPanel.classList.remove('hidden');
 
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.className = 'tab-btn flex items-center justify-center gap-2 py-3 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition-all duration-200 text-dim hover:text-main';
+        btn.className = 'tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all duration-200 text-dim hover:text-main';
       });
 
       const activeGradients = {
@@ -1531,33 +2688,38 @@
 
       const activeBtn = document.getElementById(`tabBtn-${tabId}`);
       if (activeBtn) {
-        activeBtn.className = `tab-btn flex items-center justify-center gap-2 py-3 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition-all duration-200 ${activeGradients[tabId]}`;
+        activeBtn.className = `tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl font-extrabold text-xs sm:text-sm transition-all duration-200 ${activeGradients[tabId]}`;
       }
 
       if (tabId === 'audit') {
         if (currentAuditEntries.length === 0 && items.length > 0) {
           initAuditEntriesFromItems();
         }
+        renderPendingAuditsUI();
         renderAuditTable();
       } else if (tabId === 'history') {
         populateHistoryDateDropdown();
         renderHistoryTable();
       } else if (tabId === 'backup') {
+        applyBrandAndSettingsUI();
         updateBackupStats();
       }
+      refreshIcons();
     };
 
     function renderAll() {
-      updateHeaderStats();
+      applyBrandAndSettingsUI();
+      updateAllCountsAndBrandUI();
       renderItemsTable();
       renderAuditTable();
+      renderEntryAuditTable();
       populateHistoryDateDropdown();
       renderHistoryTable();
-      updateBackupStats();
+      renderPendingAuditsUI();
     }
 
     // =====================================================================
-    // 5. TAB 1: ITEMS MANAGEMENT
+    // DASHBOARD TAB 1: ITEMS MANAGEMENT
     // =====================================================================
     document.getElementById('addItemForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -1599,6 +2761,7 @@
 
       renderItemsTable();
       renderAuditTable();
+      renderEntryAuditTable();
       showToast(`تم إضافة "${name}" ومزامنته مع الفايربيز`, 'success');
     });
 
@@ -1642,6 +2805,7 @@
       syncItemsToFirebaseAndCache();
       renderItemsTable();
       renderAuditTable();
+      renderEntryAuditTable();
       showToast(`تم إضافة ${addedCount} أصناف مقترحة ومزامنتها`, 'success');
     };
 
@@ -1650,6 +2814,7 @@
       const emptyState = document.getElementById('itemsEmptyState');
       const searchInput = document.getElementById('itemsSearchInput');
       const searchQuery = searchInput ? searchInput.value.trim().toLowerCase() : '';
+      if (!tbody) return;
 
       tbody.innerHTML = '';
 
@@ -1660,9 +2825,7 @@
       emptyState.classList.add('hidden');
 
       items.forEach((item, index) => {
-        if (searchQuery && !item.name.toLowerCase().includes(searchQuery)) {
-          return;
-        }
+        if (searchQuery && !item.name.toLowerCase().includes(searchQuery)) return;
 
         const tr = document.createElement('tr');
         tr.className = 'app-table-row';
@@ -1685,12 +2848,10 @@
               </span>
               <div class="flex flex-col">
                 <button type="button" onclick="moveItem(${index}, -1)" ${index === 0 || searchQuery ? 'disabled' : ''}
-                  title="تحريك لأعلى"
                   class="p-0.5 text-dim hover:text-cyan-500 disabled:opacity-25 disabled:pointer-events-none transition">
                   <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
                 </button>
                 <button type="button" onclick="moveItem(${index}, 1)" ${index === items.length - 1 || searchQuery ? 'disabled' : ''}
-                  title="تحريك لأسفل"
                   class="p-0.5 text-dim hover:text-cyan-500 disabled:opacity-25 disabled:pointer-events-none transition">
                   <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
                 </button>
@@ -1728,7 +2889,6 @@
       refreshIcons();
     };
 
-    // Drag & Drop Reordering
     function handleDragStart(e) {
       draggedIndex = Number(this.dataset.index);
       this.classList.add('dragging-row');
@@ -1757,6 +2917,7 @@
         syncAuditOrderWithItems();
         renderItemsTable();
         renderAuditTable();
+        renderEntryAuditTable();
         showToast('تم تحديث ترتيب الأصناف ومزامنته لحظياً', 'info');
       }
     }
@@ -1779,6 +2940,7 @@
       syncAuditOrderWithItems();
       renderItemsTable();
       renderAuditTable();
+      renderEntryAuditTable();
     };
 
     function syncAuditOrderWithItems() {
@@ -1798,7 +2960,6 @@
       });
     }
 
-    // Edit Item Modal
     window.openEditModal = function (id) {
       const item = items.find(i => i.id === id);
       if (!item) return;
@@ -1837,6 +2998,7 @@
         syncAuditOrderWithItems();
         renderItemsTable();
         renderAuditTable();
+        renderEntryAuditTable();
         closeEditModal();
         showToast('تم تعديل الصنف ومزامنته لحظياً', 'success');
       }
@@ -1855,6 +3017,7 @@
           syncItemsToFirebaseAndCache();
           renderItemsTable();
           renderAuditTable();
+          renderEntryAuditTable();
           showToast('تم حذف الصنف وتحديث الفايربيز', 'info');
         }
       );
@@ -1869,7 +3032,6 @@
       const tbody = document.getElementById('blankAuditSheetBody');
       const dateTimeEl = document.getElementById('blankSheetDateTime');
       const totalItemsEl = document.getElementById('blankSheetTotalItems');
-
       if (!tbody || !dateTimeEl || !totalItemsEl) return;
 
       const now = new Date();
@@ -1905,7 +3067,7 @@
     };
 
     // =====================================================================
-    // 6. TAB 2: NEW INVENTORY AUDIT
+    // DASHBOARD TAB 2: AUDIT TABLE & MERGE SAVE
     // =====================================================================
     function initAuditEntriesFromItems() {
       currentAuditEntries = items.map(item => ({
@@ -1924,7 +3086,7 @@
         return;
       }
       if (items.length === 0) {
-        showToast('لا توجد أصناف مضافة! أضف الأصناف من التبويب الأول أولاً', 'error');
+        showToast('لا توجد أصناف مضافة! أضف الأصناف من تبويب الأصناف أولاً', 'error');
         switchTab('items');
         return;
       }
@@ -1943,7 +3105,7 @@
       }
       showConfirmDialog(
         'تصفير أرقام الجرد الحالي',
-        'هل تريد تصفير كميات (السيستم) و(الفعلي) في الجرد الحالي للبدء من جديد وتصحيح الأخطاء؟',
+        'هل تريد تصفير كميات (السيستم) و(الفعلي) في الجرد الحالي؟',
         () => {
           currentAuditEntries = currentAuditEntries.map(e => ({
             ...e,
@@ -1958,7 +3120,6 @@
 
     window.setAuditFilter = function (filterType) {
       currentAuditFilter = filterType;
-
       const styles = {
         all: filterType === 'all'
           ? 'audit-filter-btn px-3 py-2 rounded-xl text-xs font-extrabold bg-cyan-500 text-slate-950 transition'
@@ -2077,6 +3238,7 @@
     function renderAuditTable() {
       const tbody = document.getElementById('auditTableBody');
       const emptyState = document.getElementById('auditEmptyState');
+      if (!tbody) return;
       tbody.innerHTML = '';
 
       let visibleCount = 0;
@@ -2178,17 +3340,24 @@
       auditHistory.unshift(auditBatch);
       syncAuditsToFirebaseAndCache();
 
+      // Clear any pending audit for this date if finalized here
+      const remainingPending = getPendingAuditsList().filter(p => p.date !== dateVal);
+      if (remainingPending.length !== getPendingAuditsList().length) {
+        appConfig = { ...appConfig, pendingAudits: remainingPending };
+        syncConfigToFirebaseAndCache();
+      }
+
       initAuditEntriesFromItems();
       renderAuditTable();
       populateHistoryDateDropdown();
       renderHistoryTable();
 
-      showToast(`تم حفظ جرد يوم ${dateVal} ورفعه للفايربيز لحظياً!`, 'success');
+      showToast(`تم حفظ وترحيل جرد يوم ${dateVal} ورفعه للفايربيز لحظياً!`, 'success');
       switchTab('history');
     };
 
     // =====================================================================
-    // 7. TAB 3: AUDIT HISTORY, EDIT AUDIT MODAL & PDF EXPORT
+    // DASHBOARD TAB 3: HISTORY, EDIT MODAL & PDF EXPORT
     // =====================================================================
     function populateHistoryDateDropdown() {
       const select = document.getElementById('historyDateFilter');
@@ -2216,10 +3385,11 @@
     window.renderHistoryTable = function () {
       const tbody = document.getElementById('historyTableBody');
       const emptyState = document.getElementById('historyEmptyState');
-      const dateFilter = document.getElementById('historyDateFilter').value;
-      const statusFilter = document.getElementById('historyStatusFilter').value;
+      const dateFilter = document.getElementById('historyDateFilter')?.value || 'all';
+      const statusFilter = document.getElementById('historyStatusFilter')?.value || 'all';
       const deleteBatchBtn = document.getElementById('deleteBatchBtn');
       const editAuditBtn = document.getElementById('editAuditBtn');
+      if (!tbody) return;
 
       if (editAuditBtn) {
         if (auditHistory.length === 0) {
@@ -2326,9 +3496,7 @@
       refreshIcons();
     };
 
-    // =====================================================================
-    // EDIT AUDIT MODAL LOGIC (تعديل سجل الجرد)
-    // =====================================================================
+    // Edit Audit Modal Functions
     window.openEditAuditModal = function (preferredBatchId = null, prefillSearch = '') {
       if (!Array.isArray(auditHistory) || auditHistory.length === 0) {
         showToast('لا توجد سجلات جرد محفوظة لتعديلها', 'error');
@@ -2339,15 +3507,9 @@
       const selectedDateFilter = dateFilterSelect ? dateFilterSelect.value : 'all';
 
       let targetBatch = null;
-      if (preferredBatchId) {
-        targetBatch = auditHistory.find(b => b.id === preferredBatchId);
-      }
-      if (!targetBatch && selectedDateFilter !== 'all') {
-        targetBatch = auditHistory.find(b => b.date === selectedDateFilter);
-      }
-      if (!targetBatch) {
-        targetBatch = auditHistory[0];
-      }
+      if (preferredBatchId) targetBatch = auditHistory.find(b => b.id === preferredBatchId);
+      if (!targetBatch && selectedDateFilter !== 'all') targetBatch = auditHistory.find(b => b.date === selectedDateFilter);
+      if (!targetBatch) targetBatch = auditHistory[0];
 
       const batchSelectWrapper = document.getElementById('editAuditBatchSelectWrapper');
       const batchSelect = document.getElementById('editAuditBatchSelect');
@@ -2394,9 +3556,7 @@
       }));
 
       document.getElementById('editAuditDateInput').value = batch.date || '';
-      const searchInput = document.getElementById('editAuditSearchInput');
-      searchInput.value = searchVal;
-
+      document.getElementById('editAuditSearchInput').value = searchVal;
       document.getElementById('editAuditModalSubtitle').textContent =
         `تعديل جرد بتاريخ (${batch.date}) — يضم ${editingDraftEntries.length} صنف`;
 
@@ -2599,7 +3759,7 @@
 
       renderHistoryTable();
       closeEditAuditModal();
-      showToast(`تم حفظ تعديلات الجرد ومزامنتها لحظياً!`, 'success');
+      showToast('تم حفظ تعديلات الجرد ومزامنتها لحظياً!', 'success');
     };
 
     window.confirmDeleteAuditBatch = function () {
@@ -2645,7 +3805,7 @@
     };
 
     // =====================================================================
-    // 8. TAB 4: LOCAL BACKUP, RESTORE & FACTORY RESET
+    // DASHBOARD TAB 4: LOCAL BACKUP, RESTORE & FACTORY RESET
     // =====================================================================
     function updateBackupStats() {
       const itemsEl = document.getElementById('backupItemsCount');
@@ -2656,26 +3816,23 @@
       itemsEl.textContent = items.length;
       auditsEl.textContent = auditHistory.length;
 
-      const payload = JSON.stringify({ items, auditHistory });
+      const payload = JSON.stringify({ items, auditHistory, config: appConfig });
       const bytes = new Blob([payload]).size;
       sizeEl.textContent = `${(bytes / 1024).toFixed(1)} KB`;
     }
 
     window.exportBackupJSON = function () {
-      const today = new Date();
-      const yyyy = today.getFullYear();
-      const mm = String(today.getMonth() + 1).padStart(2, '0');
-      const dd = String(today.getDate()).padStart(2, '0');
-      const dateStr = `${yyyy}-${mm}-${dd}`;
-
+      const dateStr = getTodayDateString();
       const backupPayload = {
-        app: 'Glitch PlayStation & Cafe Inventory System',
-        brand: 'جليتش بلايستيشن & كافيه',
-        version: '3.0-firebase',
+        app: 'Glitch Inventory System',
+        brand: appConfig.brandName,
+        subtitle: appConfig.brandSubtitle,
+        version: '4.0-firebase',
         exportedAt: new Date().toISOString(),
         exportDate: dateStr,
         items,
-        auditHistory
+        auditHistory,
+        settings: appConfig
       };
 
       const jsonString = JSON.stringify(backupPayload, null, 2);
@@ -2723,6 +3880,7 @@
           pendingBackupData = {
             items: parsed.items,
             auditHistory: parsed.auditHistory,
+            settings: parsed.settings ? normalizeConfig(parsed.settings) : appConfig,
             exportDate: parsed.exportDate || (parsed.exportedAt ? parsed.exportedAt.split('T')[0] : 'غير محدد')
           };
 
@@ -2752,9 +3910,11 @@
         () => {
           items = pendingBackupData.items;
           auditHistory = pendingBackupData.auditHistory;
+          appConfig = normalizeConfig(pendingBackupData.settings);
 
           syncItemsToFirebaseAndCache();
           syncAuditsToFirebaseAndCache();
+          syncConfigToFirebaseAndCache();
           initAuditEntriesFromItems();
           renderAll();
 
@@ -2802,29 +3962,37 @@
 
       localStorage.removeItem(STORAGE_KEYS.ITEMS);
       localStorage.removeItem(STORAGE_KEYS.AUDITS);
+      localStorage.removeItem(STORAGE_KEYS.CONFIG);
 
       items = [];
       auditHistory = [];
       currentAuditEntries = [];
+      entryQuantitiesMap = {};
+      selectedPendingAuditId = '';
       pendingBackupData = null;
+      appConfig = { ...DEFAULT_CONFIG, pendingAudits: [] };
 
       syncItemsToFirebaseAndCache();
       syncAuditsToFirebaseAndCache();
+      syncConfigToFirebaseAndCache();
 
       setDefaultAuditDate();
       renderAll();
       closeFactoryResetModal();
 
       showToast('تم مسح البرنامج بالكامل محلياً وعلى الفايربيز', 'info');
-      switchTab('items');
+      goHome();
     };
 
-    // Initialize Application
+    // =====================================================================
+    // INITIALIZATION
+    // =====================================================================
     initTheme();
     loadFromLocalStorageFallback();
     setDefaultAuditDate();
     initAuditEntriesFromItems();
     renderAll();
+    setActiveView('home');
     refreshIcons();
     initFirebaseRealtimeListeners();
 
